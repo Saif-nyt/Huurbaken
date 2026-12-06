@@ -12,30 +12,45 @@ export default function PageHero({
   className,
 }) {
   return (
-    <section className={cn("border-b border-forest/10 bg-ivory", className)}>
-      <Container className="grid gap-10 py-14 sm:py-16 lg:grid-cols-12 lg:items-end lg:py-20">
+    <section
+      className={cn(
+        "relative overflow-hidden border-b border-ivory/10 bg-forest text-ivory",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="grid-lines pointer-events-none absolute inset-0 opacity-40"
+      />
+
+      <Container
+        className={cn(
+          "relative grid gap-10 py-14 sm:py-16 lg:items-center lg:py-20",
+          image ? "lg:grid-cols-12" : "lg:grid-cols-12",
+        )}
+      >
         <div className={image ? "lg:col-span-7" : "lg:col-span-9"}>
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="mt-5 text-[2.4rem] leading-[1.05] text-forest sm:text-5xl lg:text-[3.6rem]">
-            {title}
-          </h1>
+          {eyebrow && <p className="eyebrow text-terracotta">{eyebrow}</p>}
+          <h1 className="display-1 mt-5 text-ivory">{title}</h1>
           {text && (
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-              {text}
-            </p>
+            <p className="lead mt-6 max-w-2xl text-ivory/70">{text}</p>
           )}
           {children}
         </div>
 
         {image && (
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] overflow-hidden bg-stone">
+            <div className="relative aspect-[5/4] overflow-hidden lg:aspect-[4/3]">
               <Image
                 src={image}
                 alt={imageAlt || ""}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
+              />
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 h-full w-1 bg-terracotta"
               />
             </div>
           </div>

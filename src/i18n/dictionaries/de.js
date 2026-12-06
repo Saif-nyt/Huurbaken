@@ -366,6 +366,12 @@ const de = {
       },
       {
         n: "03",
+        title: "Fotos",
+        short: "Optional",
+        text: "Fotos helfen uns, die Immobilie besser einzuschätzen – verpflichtend sind sie nicht.",
+      },
+      {
+        n: "04",
         title: "Kontakt",
         short: "Ihre Daten",
         text: "Wie können wir Sie am besten erreichen?",
@@ -423,12 +429,33 @@ const de = {
     submitting: "Anfrage wird gesendet …",
     hintOccupancy: "Auch vermietete Objekte sind willkommen.",
     hintUnknown: "Nicht bekannt? Lassen Sie das Feld einfach leer.",
+    upload: {
+      label: "Objektfotos",
+      optional: "optional",
+      intro:
+        "Fotos helfen unserem Team, die Immobilie besser zu verstehen. Sie können Ihre Anfrage aber auch ohne Bilder absenden.",
+      dropTitle: "Fotos hierher ziehen",
+      dropHint: "oder Dateien vom Gerät auswählen",
+      browse: "Dateien auswählen",
+      requirements:
+        "JPG, PNG oder WebP · maximal 10 MB pro Bild · bis zu 5 Bilder",
+      remove: "Bild entfernen",
+      uploading: "Fotos werden hochgeladen",
+      errors: {
+        type: "Bitte wählen Sie ausschließlich JPG-, PNG- oder WebP-Dateien.",
+        size: "Jedes Bild darf höchstens 10 MB groß sein.",
+        count: "Sie können bis zu 5 Bilder hochladen.",
+        generic: "Diese Datei konnte nicht hinzugefügt werden.",
+      },
+    },
     success: {
       title: "Ihre Anfrage ist eingegangen",
       text: "Vielen Dank für Ihre Angaben. Wir prüfen Ihre Immobilie anhand der übermittelten Informationen und melden uns persönlich bei Ihnen.",
       referenceLabel: "Ihre Referenz",
       referenceNote:
         "Bitte notieren Sie sich diese Referenz für Rückfragen. Es handelt sich nicht um einen Vertrag oder eine Kaufzusage.",
+      imagesNote:
+        "Ihre {count} hochgeladenen Fotos sind dieser Anfrage zugeordnet.",
       newRequest: "Weitere Immobilie anbieten",
       toHome: "Zur Startseite",
     },

@@ -7,21 +7,19 @@ export default function FaqPreview({ locale, dict }) {
   const preview = dict.faqPreview;
 
   return (
-    <section className="bg-ivory-dim/70 py-20 lg:py-28">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+    <section className="border-t border-forest/10 bg-stone py-20 lg:py-28">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
-          <SectionHeading
-            eyebrow={preview.eyebrow}
-            title={preview.title}
-            text={preview.text}
-          />
-          <Button
-            href={`/${locale}/faq`}
-            variant="outline"
-            className="mt-8"
-          >
-            {dict.cta.viewFaq}
-          </Button>
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading
+              eyebrow={preview.eyebrow}
+              title={preview.title}
+              text={preview.text}
+            />
+            <Button href={`/${locale}/faq`} variant="outline" className="mt-8">
+              {dict.cta.viewFaq}
+            </Button>
+          </div>
         </div>
 
         <div className="lg:col-span-8">

@@ -1,10 +1,25 @@
-import { apiFetch } from "./api";
+import { apiFetch, uploadFetch } from "./api";
 
 // Only real HTTP calls live here so UI components stay free of endpoint URLs.
 
 export const inquiries = {
   create(payload) {
     return apiFetch("/api/inquiries", { method: "POST", body: payload });
+  },
+  /**
+   * Submits the enquiry as multipart/form-data when photographs are attached.
+   * `onProgress` receives an integer percentage from the XHR upload.
+   */
+  createWithImages(payload, files, onProgress) {
+    const formData = new FormData();
+    for (const [key, value] of Object.entries(payload)) {
+      if (value === undefined || value === null) continue;
+      formData.append(key, typeof value === "boolean" ? String(value) : value);
+    }
+    for (const file of files) {
+      formData.append("images", file, file.name);
+    }
+    return uploadFetch("/api/inquiries", formData, { onProgress });
   },
 };
 

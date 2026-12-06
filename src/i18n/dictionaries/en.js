@@ -364,6 +364,12 @@ const en = {
       },
       {
         n: "03",
+        title: "Photographs",
+        short: "Optional",
+        text: "Photos help us assess the property — but they are not required.",
+      },
+      {
+        n: "04",
         title: "Contact",
         short: "Your details",
         text: "How can we best reach you?",
@@ -420,12 +426,32 @@ const en = {
     submitting: "Submitting enquiry …",
     hintOccupancy: "Rented properties are welcome too.",
     hintUnknown: "Not sure? Simply leave the field empty.",
+    upload: {
+      label: "Property photos",
+      optional: "optional",
+      intro:
+        "Photos help our team understand the property. You can still submit your enquiry without any images.",
+      dropTitle: "Drag photos here",
+      dropHint: "or choose files from your device",
+      browse: "Browse files",
+      requirements: "JPG, PNG or WebP · up to 10 MB each · maximum 5 images",
+      remove: "Remove image",
+      uploading: "Uploading photos",
+      errors: {
+        type: "Please choose JPG, PNG or WebP files only.",
+        size: "Each image must be 10 MB or smaller.",
+        count: "You can upload up to 5 images.",
+        generic: "This file could not be added.",
+      },
+    },
     success: {
       title: "Your enquiry has been received",
       text: "Thank you for your details. We will review your property based on the information provided and get back to you personally.",
       referenceLabel: "Your reference",
       referenceNote:
         "Please note this reference for any follow-up. It is not a contract or a commitment to purchase.",
+      imagesNote:
+        "Your {count} uploaded photo(s) are attached to this enquiry.",
       newRequest: "Submit another property",
       toHome: "Back to home",
     },

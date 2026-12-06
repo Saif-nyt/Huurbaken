@@ -24,8 +24,8 @@ export default async function AboutPage({ params }) {
         text={page.hero.text}
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
-        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <section className="bg-alabaster py-16 lg:py-24">
+        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/5] overflow-hidden bg-stone">
               <Image
@@ -38,13 +38,10 @@ export default async function AboutPage({ params }) {
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <h2 className="text-2xl text-forest sm:text-3xl">
-              {page.approach.title}
-            </h2>
-            <p className="mt-5 text-sm leading-relaxed text-muted sm:text-base">
-              {page.approach.text}
-            </p>
+          <div className="lg:col-span-7 lg:pt-2">
+            <p className="eyebrow">{dict.values.eyebrow}</p>
+            <h2 className="display-2 mt-5 text-forest">{page.approach.title}</h2>
+            <p className="lead mt-5 text-muted">{page.approach.text}</p>
 
             <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
               {page.approach.points.map((point, index) => (
@@ -65,17 +62,19 @@ export default async function AboutPage({ params }) {
       <section className="bg-forest py-16 text-ivory lg:py-24">
         <Container className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="text-2xl text-ivory sm:text-3xl">
-              {page.ethics.title}
-            </h2>
+            <p className="eyebrow text-terracotta">{page.hero.eyebrow}</p>
+            <h2 className="display-2 mt-5 text-ivory">{page.ethics.title}</h2>
           </div>
-          <ul className="grid gap-0 lg:col-span-8">
+          <ul className="lg:col-span-8">
             {page.ethics.points.map((point) => (
               <li
                 key={point}
                 className="flex gap-4 border-t border-ivory/15 py-6 text-sm leading-relaxed text-ivory/75 last:border-b"
               >
-                <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
+                <span
+                  aria-hidden
+                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-terracotta"
+                />
                 {point}
               </li>
             ))}

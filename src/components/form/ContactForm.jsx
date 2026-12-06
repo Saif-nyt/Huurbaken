@@ -62,7 +62,7 @@ export default function ContactForm({ dict, locale }) {
 
   if (status === "success") {
     return (
-      <div className="border border-forest/15 bg-white p-7 sm:p-9">
+      <div className="border border-forest/15 bg-white p-7 shadow-soft sm:p-9">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-ivory">
           <svg aria-hidden viewBox="0 0 24 24" fill="none" className="h-5 w-5">
             <path
@@ -86,7 +86,7 @@ export default function ContactForm({ dict, locale }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="border border-forest/15 bg-white p-6 sm:p-8"
+      className="border border-forest/15 bg-white p-6 shadow-soft sm:p-8"
     >
       <h2 className="text-2xl text-forest">{t.formTitle}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">{t.formText}</p>
@@ -157,7 +157,7 @@ export default function ContactForm({ dict, locale }) {
       )}
 
       <div className="mt-6">
-        <Button type="submit" disabled={status === "submitting"}>
+        <Button type="submit" variant="accent" disabled={status === "submitting"}>
           {status === "submitting" && (
             <span
               aria-hidden

@@ -1,27 +1,45 @@
 import { cn } from "@/lib/utils";
 
 const inputBase =
-  "h-12 w-full rounded-[2px] border bg-white px-3.5 text-sm text-ink transition-colors placeholder:text-muted/50 focus:outline-none focus:ring-1";
+  "h-12 w-full rounded-[2px] border bg-white px-3.5 text-sm text-ink transition-colors placeholder:text-muted/55 focus:outline-none focus:ring-2 focus:ring-terracotta/15";
 
 function stateClass(hasError) {
   return hasError
-    ? "border-red-600 focus:border-red-600 focus:ring-red-600/30"
-    : "border-forest/20 focus:border-forest focus:ring-forest/25";
+    ? "border-red-500 focus:border-red-500"
+    : "border-forest/15 hover:border-forest/30 focus:border-terracotta";
 }
 
-export function Field({ id, label, required, error, hint, className, children }) {
+export function Field({
+  id,
+  label,
+  required,
+  optional,
+  error,
+  hint,
+  className,
+  children,
+}) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-[0.8rem] font-semibold text-forest">
-        {label}
-        {required && (
-          <span className="ml-1 text-gold-deep" aria-hidden>
-            *
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-[0.82rem] font-semibold text-forest">
+          {label}
+          {required && (
+            <span className="ml-1 text-terracotta" aria-hidden>
+              *
+            </span>
+          )}
+        </label>
+        {optional && (
+          <span className="text-[0.68rem] uppercase tracking-[0.16em] text-muted/70">
+            optional
           </span>
         )}
-      </label>
+      </div>
       {children}
-      {hint && !error && <p className="text-xs leading-snug text-muted">{hint}</p>}
+      {hint && !error && (
+        <p className="text-xs leading-snug text-muted">{hint}</p>
+      )}
       {error && (
         <p
           id={`${id}-error`}
@@ -54,7 +72,7 @@ export function Textarea({ id, error, className, ...props }) {
       aria-invalid={error ? "true" : undefined}
       aria-describedby={error ? `${id}-error` : undefined}
       className={cn(
-        "min-h-32 w-full rounded-[2px] border bg-white px-3.5 py-3 text-sm text-ink transition-colors placeholder:text-muted/50 focus:outline-none focus:ring-1",
+        "min-h-32 w-full rounded-[2px] border bg-white px-3.5 py-3 text-sm text-ink transition-colors placeholder:text-muted/55 focus:outline-none focus:ring-2 focus:ring-terracotta/15",
         stateClass(Boolean(error)),
         className,
       )}

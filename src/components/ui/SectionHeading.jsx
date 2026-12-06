@@ -21,7 +21,7 @@ export default function SectionHeading({
         <p
           className={cn(
             "eyebrow",
-            tone === "light" && "text-gold",
+            tone === "light" && "text-terracotta",
             align === "center" && "justify-center",
           )}
         >
@@ -30,7 +30,7 @@ export default function SectionHeading({
       )}
       <h2
         className={cn(
-          "mt-4 text-3xl leading-[1.1] sm:text-4xl lg:text-[2.75rem]",
+          "display-2 mt-5",
           tone === "light" ? "text-ivory" : "text-forest",
           titleClassName,
         )}
@@ -40,7 +40,7 @@ export default function SectionHeading({
       {text && (
         <p
           className={cn(
-            "mt-5 text-base leading-relaxed sm:text-lg",
+            "lead mt-5",
             tone === "light" ? "text-ivory/70" : "text-muted",
           )}
         >

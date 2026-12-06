@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
       <div className="hidden flex-col justify-between bg-forest p-12 lg:flex">
         <Logo priority />
         <div>
-          <p className="eyebrow text-gold">Internal access</p>
+          <p className="eyebrow text-terracotta">Internal access</p>
           <h1 className="mt-4 max-w-sm font-serif text-3xl text-ivory">
             Property acquisition management.
           </h1>
@@ -117,7 +117,7 @@ export default function AdminLoginPage() {
             </p>
           )}
 
-          <Button type="submit" className="mt-6 w-full" disabled={loading}>
+          <Button type="submit" variant="accent" className="mt-6 w-full" disabled={loading}>
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>

@@ -6,7 +6,27 @@ import {
   isValidPostalCode,
 } from "./utils";
 
-export const ENQUIRY_STEP_COUNT = 3;
+// Steps: 0 Property · 1 Details · 2 Photographs (optional) · 3 Contact
+export const ENQUIRY_STEP_COUNT = 4;
+
+export const MAX_IMAGES = 5;
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const ACCEPTED_IMAGE_EXTENSIONS = ".jpg,.jpeg,.png,.webp";
+
+/**
+ * Best-effort client check before a file is queued. The backend re-checks the
+ * real content, so this only exists to give fast, friendly feedback.
+ * Returns "type", "size" or null.
+ */
+export function imageFileError(file) {
+  const name = (file.name || "").toLowerCase();
+  const byExtension = /\.(jpe?g|png|webp)$/.test(name);
+  const byType = ACCEPTED_IMAGE_TYPES.includes(file.type);
+  if (!byType && !byExtension) return "type";
+  if (file.size > MAX_IMAGE_BYTES) return "size";
+  return null;
+}
 
 export function getInitialValues(locale) {
   return {
@@ -76,7 +96,9 @@ export function validateStep(step, values, messages) {
     }
   }
 
-  if (step === 2) {
+  // Step 2 (photographs) is entirely optional and has no blocking fields.
+
+  if (step === 3) {
     if (!values.firstName.trim()) errors.firstName = messages.required;
     if (!values.lastName.trim()) errors.lastName = messages.required;
     if (!values.email.trim()) errors.email = messages.required;
@@ -90,7 +112,7 @@ export function validateStep(step, values, messages) {
 }
 
 export function validateAll(values, messages) {
-  return [0, 1, 2].reduce(
+  return [0, 1, 2, 3].reduce(
     (all, step) => ({ ...all, ...validateStep(step, values, messages) }),
     {},
   );
@@ -98,7 +120,7 @@ export function validateAll(values, messages) {
 
 /** Returns the first step that still has errors, or null when valid. */
 export function firstInvalidStep(values, messages) {
-  const step = [0, 1, 2].find(
+  const step = [0, 1, 2, 3].find(
     (index) => Object.keys(validateStep(index, values, messages)).length > 0,
   );
   return step ?? null;

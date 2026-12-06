@@ -22,26 +22,26 @@ export default async function HowItWorksPage({ params }) {
         title={page.hero.title}
         text={page.hero.text}
         image="/images/building-corner.jpg"
-        imageAlt=""
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
+      <section className="bg-alabaster py-16 lg:py-24">
         <Container>
-          <h2 className="text-2xl text-forest sm:text-3xl">
-            {page.detailTitle}
-          </h2>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="display-2 max-w-xl text-forest">{page.detailTitle}</h2>
+            <span aria-hidden className="hidden h-px flex-1 bg-forest/15 sm:block" />
+          </div>
 
-          <ol className="mt-10 border-t border-forest/15">
+          <ol className="mt-12">
             {page.steps.map((step, index) => (
               <Reveal as="li" key={step.title} delay={index * 50}>
-                <div className="grid gap-4 border-b border-forest/15 py-9 lg:grid-cols-12 lg:items-start lg:gap-6">
+                <div className="grid gap-4 border-t border-forest/15 py-9 last:border-b lg:grid-cols-12 lg:items-start lg:gap-8">
                   <div className="lg:col-span-2">
-                    <span className="font-serif text-4xl text-gold/60">
-                      0{index + 1}
+                    <span className="font-serif text-4xl text-terracotta/75">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <div className="lg:col-span-4">
-                    <h3 className="text-2xl text-forest">{step.title}</h3>
+                    <h3 className="heading-3 text-forest">{step.title}</h3>
                   </div>
                   <div className="lg:col-span-6">
                     <p className="text-sm leading-relaxed text-muted sm:text-base">
@@ -53,7 +53,7 @@ export default async function HowItWorksPage({ params }) {
             ))}
           </ol>
 
-          <div className="mt-12 grid gap-6 border border-forest/15 bg-ivory-dim/60 p-7 sm:p-9 lg:grid-cols-12">
+          <div className="mt-12 grid gap-6 border border-forest/15 bg-stone p-7 sm:p-9 lg:grid-cols-12">
             <h2 className="text-lg text-forest lg:col-span-3">
               {page.disclaimerTitle}
             </h2>

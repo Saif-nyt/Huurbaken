@@ -21,20 +21,27 @@ export default async function ImprintPage({ params }) {
         text={page.hero.text}
       />
 
-      <section className="bg-ivory py-14 lg:py-20">
+      <section className="bg-alabaster py-14 lg:py-20">
         <Container className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8 lg:col-start-4">
-            <p className="border-l-2 border-gold bg-ivory-dim/60 px-5 py-4 text-sm leading-relaxed text-muted">
+          <aside className="lg:col-span-3">
+            <p className="label text-muted">{page.hero.title}</p>
+          </aside>
+
+          <div className="lg:col-span-8">
+            <p className="border-l-2 border-terracotta bg-stone/70 px-5 py-4 text-sm leading-relaxed text-muted">
               {page.notice}
             </p>
 
-            <dl className="mt-10 space-y-8">
+            <dl className="mt-10 divide-y divide-forest/15 border-y border-forest/15">
               {page.sections.map((section) => (
-                <div key={section.title}>
-                  <dt className="text-xl text-forest sm:text-2xl">
+                <div
+                  key={section.title}
+                  className="grid gap-2 py-6 sm:grid-cols-[12rem_1fr] sm:gap-6"
+                >
+                  <dt className="text-base text-forest sm:text-lg">
                     {section.title}
                   </dt>
-                  <dd className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">
+                  <dd className="whitespace-pre-line text-sm leading-relaxed text-muted">
                     {section.body}
                   </dd>
                 </div>

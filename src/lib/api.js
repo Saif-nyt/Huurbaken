@@ -13,6 +13,23 @@ export class ApiError extends Error {
   }
 }
 
+function parseBody(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function errorFrom(response, data) {
+  const message =
+    data?.error?.message ||
+    data?.message ||
+    `Request failed (${response.status})`;
+  return new ApiError(message, response.status, data?.error?.details ?? null);
+}
+
 /**
  * Thin fetch wrapper around the backend. Sends cookies so the admin session
  * works, normalises error shapes and always returns parsed JSON or null.
@@ -35,21 +52,48 @@ export async function apiFetch(path, { method = "GET", body, headers, signal } =
     throw new ApiError("network", 0, null);
   }
 
-  const text = await response.text();
-  let data = null;
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = null;
-    }
-  }
-
-  if (!response.ok) {
-    const message =
-      data?.error?.message || data?.message || `Request failed (${response.status})`;
-    throw new ApiError(message, response.status, data?.error?.details ?? null);
-  }
-
+  const data = parseBody(await response.text());
+  if (!response.ok) throw errorFrom(response, data);
   return data;
+}
+
+/**
+ * Multipart uploader built on XMLHttpRequest so image submissions can report
+ * real upload progress. Mirrors apiFetch's error normalisation.
+ */
+export function uploadFetch(path, formData, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE}${path}`);
+    xhr.withCredentials = true;
+
+    if (onProgress) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      const data = parseBody(xhr.responseText);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data);
+      } else {
+        reject(errorFrom({ status: xhr.status }, data));
+      }
+    };
+    xhr.onerror = () => reject(new ApiError("network", 0, null));
+    xhr.onabort = () => reject(new ApiError("aborted", 0, null));
+
+    if (signal) {
+      if (signal.aborted) {
+        xhr.abort();
+        return;
+      }
+      signal.addEventListener("abort", () => xhr.abort(), { once: true });
+    }
+
+    xhr.send(formData);
+  });
 }

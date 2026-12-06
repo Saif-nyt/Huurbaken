@@ -28,21 +28,19 @@ export default async function Footer({ locale, footer, nav }) {
 
   return (
     <footer className="mt-auto bg-forest text-ivory">
-      <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
+      <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:gap-10 lg:py-20">
         <div className="lg:col-span-5">
           <Logo />
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/70">
+          <p className="mt-7 max-w-sm text-sm leading-relaxed text-ivory/70">
             {footer.description}
           </p>
-          <p className="mt-8 text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-gold">
+          <p className="mt-8 text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-terracotta">
             {footer.tagline}
           </p>
         </div>
 
         <nav className="lg:col-span-2" aria-label={footer.navHeading}>
-          <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-ivory/45">
-            {footer.navHeading}
-          </h2>
+          <h2 className="label text-ivory/45">{footer.navHeading}</h2>
           <ul className="mt-5 space-y-3 text-sm">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -58,9 +56,7 @@ export default async function Footer({ locale, footer, nav }) {
         </nav>
 
         <div className="lg:col-span-2">
-          <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-ivory/45">
-            {footer.legalHeading}
-          </h2>
+          <h2 className="label text-ivory/45">{footer.legalHeading}</h2>
           <ul className="mt-5 space-y-3 text-sm">
             {legalLinks.map((link) => (
               <li key={link.href}>
@@ -76,9 +72,7 @@ export default async function Footer({ locale, footer, nav }) {
         </div>
 
         <div className="lg:col-span-3">
-          <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-ivory/45">
-            {footer.contactHeading}
-          </h2>
+          <h2 className="label text-ivory/45">{footer.contactHeading}</h2>
           <p className="mt-5 text-sm leading-relaxed text-ivory/60">
             {footer.contactPlaceholder}
           </p>

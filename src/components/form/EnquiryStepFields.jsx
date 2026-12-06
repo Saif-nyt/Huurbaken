@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Field, Input, Select, Textarea } from "./Field";
+import ImageUpload from "./ImageUpload";
 
 function Options({ group, dict, placeholder }) {
   return (
@@ -21,6 +22,10 @@ export default function EnquiryStepFields({
   onChange,
   dict,
   locale,
+  images,
+  imageError,
+  onAddImages,
+  onRemoveImage,
 }) {
   const labels = dict.sell.fields;
   const placeholders = dict.sell.placeholders;
@@ -276,6 +281,18 @@ export default function EnquiryStepFields({
           />
         </Field>
       </div>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <ImageUpload
+        images={images}
+        onAdd={onAddImages}
+        onRemove={onRemoveImage}
+        error={imageError}
+        dict={dict}
+      />
     );
   }
 

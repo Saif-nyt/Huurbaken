@@ -8,10 +8,10 @@ import { PROPERTY_TYPES, STATUSES } from "@/lib/constants";
 import { admin } from "@/lib/services";
 import { formatDate } from "@/lib/utils";
 
-const selectClass =
-  "h-11 rounded-[2px] border border-forest/20 bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest/25";
+const control =
+  "h-11 rounded-[2px] border border-forest/15 bg-white px-3 text-sm text-ink transition-colors focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/15";
 
-export default function InquiriesPage() {
+export default function InquiriesView() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -62,10 +62,25 @@ export default function InquiriesPage() {
 
   return (
     <div>
-      <h1 className="text-3xl text-forest">Enquiries</h1>
-      <p className="mt-2 text-sm text-muted">
-        Search, filter and open submitted property enquiries.
-      </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[0.63rem] font-semibold uppercase tracking-[0.2em] text-muted">
+            Acquisition console
+          </p>
+          <h1 className="display-2 mt-2 text-forest">Enquiries</h1>
+          <p className="mt-2 text-sm text-muted">
+            Search, filter and open submitted property enquiries.
+          </p>
+        </div>
+        {result.status === "ready" && (
+          <p className="text-sm text-muted">
+            <span className="font-serif text-2xl text-forest">
+              {result.pagination.total}
+            </span>{" "}
+            enquir{result.pagination.total === 1 ? "y" : "ies"}
+          </p>
+        )}
+      </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
@@ -74,7 +89,7 @@ export default function InquiriesPage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search name, email, city, reference…"
           aria-label="Search enquiries"
-          className={`${selectClass} sm:col-span-2 lg:col-span-2`}
+          className={`${control} sm:col-span-2`}
         />
         <select
           value={status}
@@ -83,7 +98,7 @@ export default function InquiriesPage() {
             setPage(1);
           }}
           aria-label="Filter by status"
-          className={selectClass}
+          className={control}
         >
           <option value="">All statuses</option>
           {STATUSES.map((value) => (
@@ -99,7 +114,7 @@ export default function InquiriesPage() {
             setPage(1);
           }}
           aria-label="Filter by property type"
-          className={selectClass}
+          className={control}
         >
           <option value="">All property types</option>
           {PROPERTY_TYPES.map((value) => (
@@ -115,7 +130,7 @@ export default function InquiriesPage() {
             setPage(1);
           }}
           aria-label="Sort"
-          className={selectClass}
+          className={control}
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -127,7 +142,7 @@ export default function InquiriesPage() {
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className="h-14 animate-pulse border border-forest/10 bg-white"
+              className="h-16 animate-pulse border border-forest/10 bg-white"
             />
           ))}
         </div>
@@ -140,8 +155,10 @@ export default function InquiriesPage() {
       )}
 
       {result.status === "ready" && result.items.length === 0 && (
-        <div className="mt-6 border border-dashed border-forest/20 bg-white p-12 text-center text-sm text-muted">
-          No enquiries match the current filters.
+        <div className="mt-6 border border-dashed border-forest/20 bg-white p-12 text-center">
+          <p className="text-sm text-muted">
+            No enquiries match the current filters.
+          </p>
         </div>
       )}
 
@@ -150,13 +167,14 @@ export default function InquiriesPage() {
           {/* Desktop table */}
           <div className="mt-6 hidden overflow-hidden border border-forest/10 bg-white sm:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-ivory-dim/60 text-[0.65rem] uppercase tracking-[0.12em] text-muted">
+              <thead className="bg-stone/60 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Reference</th>
                   <th className="px-4 py-3 font-semibold">Property</th>
-                  <th className="px-4 py-3 font-semibold">City</th>
+                  <th className="px-4 py-3 font-semibold">Location</th>
                   <th className="px-4 py-3 font-semibold">Owner</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold">Photos</th>
                   <th className="px-4 py-3 font-semibold">Submitted</th>
                 </tr>
               </thead>
@@ -164,12 +182,12 @@ export default function InquiriesPage() {
                 {result.items.map((item) => (
                   <tr
                     key={item.id}
-                    className="border-t border-forest/10 transition-colors hover:bg-ivory/60"
+                    className="border-t border-forest/10 transition-colors hover:bg-alabaster"
                   >
                     <td className="px-4 py-3 font-mono text-xs">
                       <Link
                         href={`/admin/inquiries/${item.id}`}
-                        className="text-forest hover:text-gold-deep"
+                        className="text-forest hover:text-terracotta-deep"
                       >
                         {item.reference}
                       </Link>
@@ -186,6 +204,9 @@ export default function InquiriesPage() {
                     <td className="px-4 py-3">
                       <StatusBadge status={item.status} />
                     </td>
+                    <td className="px-4 py-3 text-right text-muted tabular-nums">
+                      {item.imageCount ?? 0}
+                    </td>
                     <td className="px-4 py-3 text-muted">
                       {formatDate(item.createdAt, "en")}
                     </td>
@@ -198,7 +219,10 @@ export default function InquiriesPage() {
           {/* Mobile cards */}
           <ul className="mt-6 space-y-3 sm:hidden">
             {result.items.map((item) => (
-              <li key={item.id} className="border border-forest/10 bg-white p-4">
+              <li
+                key={item.id}
+                className="border border-forest/10 bg-white p-4"
+              >
                 <div className="flex items-center justify-between gap-3">
                   <Link
                     href={`/admin/inquiries/${item.id}`}
@@ -215,15 +239,18 @@ export default function InquiriesPage() {
                   {item.firstName} {item.lastName} ·{" "}
                   {formatDate(item.createdAt, "en")}
                 </p>
+                {item.imageCount > 0 && (
+                  <p className="mt-1 text-xs text-terracotta-deep">
+                    {item.imageCount} photo{item.imageCount === 1 ? "" : "s"}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
 
           <div className="mt-6 flex items-center justify-between text-sm">
             <p className="text-muted">
-              {result.pagination.total} enquir
-              {result.pagination.total === 1 ? "y" : "ies"} · page{" "}
-              {result.pagination.page} of {result.pagination.pages}
+              Page {result.pagination.page} of {result.pagination.pages}
             </p>
             <div className="flex gap-2">
               <button
@@ -236,9 +263,7 @@ export default function InquiriesPage() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) => current + 1)
-                }
+                onClick={() => setPage((current) => current + 1)}
                 disabled={result.pagination.page >= result.pagination.pages}
                 className="h-10 border border-forest/20 px-4 text-forest transition-colors hover:bg-forest hover:text-ivory disabled:pointer-events-none disabled:opacity-40"
               >

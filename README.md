@@ -90,6 +90,19 @@ components.
 - Local architectural photography lives in `public/images`; brand assets in
   `public/brand`, favicons in `src/app`.
 
+## Property photographs
+
+The enquiry form includes an optional photograph step (after property details,
+before contact) where owners can attach up to 5 images (JPG/PNG/WebP, max 10 MB
+each). Files are validated in the browser for quick feedback, then submitted as
+`multipart/form-data` with real upload progress (`src/lib/api.js#uploadFetch`).
+The backend independently verifies the file contents and stores them privately.
+
+Administrators see the photographs in the enquiry detail gallery and lightbox.
+Images are fetched from the authenticated endpoint
+`/api/admin/inquiries/:id/images/:imageId`, which verifies the admin session and
+that the image belongs to the enquiry. No permanent public image URL is exposed.
+
 ## Build and quality
 
 ```bash

@@ -23,43 +23,55 @@ export default async function SellPropertyPage({ params }) {
         text={t.hero.text}
       />
 
-      <section className="bg-ivory">
-        <Container className="grid gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
+      <section className="bg-alabaster">
+        <Container className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-14 lg:py-20">
           <aside className="lg:col-span-4">
-            <ol className="space-y-7">
-              {t.steps.map((entry) => (
-                <li key={entry.n} className="flex gap-4">
-                  <span className="font-serif text-2xl leading-none text-gold/70">
-                    {entry.n}
-                  </span>
-                  <div>
-                    <h2 className="text-lg text-forest">{entry.title}</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-muted">
-                      {entry.text}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <div className="mt-9 border-t border-forest/15 pt-6">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted">
-                {dict.hero.trust.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span aria-hidden className="h-1 w-1 rounded-full bg-gold" />
-                    {item}
+            <div className="lg:sticky lg:top-28">
+              <p className="label text-muted">{dict.nav.howItWorks}</p>
+              <ol className="mt-5 border-t border-forest/15">
+                {t.steps.map((entry) => (
+                  <li
+                    key={entry.n}
+                    className="flex gap-4 border-b border-forest/15 py-5"
+                  >
+                    <span className="font-serif text-lg leading-none text-terracotta">
+                      {entry.n}
+                    </span>
+                    <div>
+                      <h2 className="text-base text-forest">{entry.title}</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-muted">
+                        {entry.text}
+                      </p>
+                    </div>
                   </li>
                 ))}
-              </ul>
-              <p className="mt-5 text-xs leading-relaxed text-muted">
-                {t.asidePrivacy}{" "}
-                <Link
-                  href={`/${locale}/privacy`}
-                  className="text-forest underline underline-offset-2 hover:text-gold-deep"
-                >
-                  {t.privacyLink}
-                </Link>
-              </p>
+              </ol>
+
+              <div className="mt-8">
+                <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                  {dict.hero.trust.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted"
+                    >
+                      <span
+                        aria-hidden
+                        className="h-1 w-1 rounded-full bg-terracotta"
+                      />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-xs leading-relaxed text-muted">
+                  {t.asidePrivacy}{" "}
+                  <Link
+                    href={`/${locale}/privacy`}
+                    className="text-forest underline underline-offset-2 hover:text-terracotta-deep"
+                  >
+                    {t.privacyLink}
+                  </Link>
+                </p>
+              </div>
             </div>
           </aside>
 

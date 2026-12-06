@@ -1,3 +1,4 @@
+import Link from "next/link";
 import CtaBand from "@/components/home/CtaBand";
 import PageHero from "@/components/layout/PageHero";
 import Accordion from "@/components/ui/Accordion";
@@ -23,12 +24,20 @@ export default async function FaqPage({ params }) {
         text={page.hero.text}
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
+      <section className="bg-alabaster py-16 lg:py-24">
         <Container className="grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-3">
-            <p className="text-sm leading-relaxed text-muted">
-              {dict.faqPreview.text}
-            </p>
+            <div className="lg:sticky lg:top-28">
+              <p className="text-sm leading-relaxed text-muted">
+                {dict.faqPreview.text}
+              </p>
+              <Link
+                href={`/${locale}/contact`}
+                className="link-underline mt-6 inline-block text-sm font-medium text-forest"
+              >
+                {dict.nav.contact} →
+              </Link>
+            </div>
           </div>
           <div className="lg:col-span-9">
             <Accordion items={page.items} idPrefix="faq-page" />

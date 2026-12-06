@@ -21,14 +21,18 @@ export default async function PrivacyPage({ params }) {
         text={page.hero.text}
       />
 
-      <section className="bg-ivory py-14 lg:py-20">
+      <section className="bg-alabaster py-14 lg:py-20">
         <Container className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8 lg:col-start-4">
-            <p className="border-l-2 border-gold bg-ivory-dim/60 px-5 py-4 text-sm leading-relaxed text-muted">
+          <aside className="lg:col-span-3">
+            <p className="label text-muted">{page.hero.title}</p>
+          </aside>
+
+          <div className="lg:col-span-8">
+            <p className="border-l-2 border-terracotta bg-stone/70 px-5 py-4 text-sm leading-relaxed text-muted">
               {page.notice}
             </p>
 
-            <div className="mt-10 space-y-9">
+            <div className="mt-10 space-y-10">
               {page.sections.map((section) => (
                 <section key={section.title}>
                   <h2 className="text-xl text-forest sm:text-2xl">

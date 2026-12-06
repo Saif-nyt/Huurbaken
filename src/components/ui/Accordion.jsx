@@ -11,14 +11,14 @@ export default function Accordion({ items, idPrefix = "faq" }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <div className="border-b border-forest/15">
+    <div className="border-y border-forest/15">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const panelId = `${idPrefix}-panel-${index}`;
         const buttonId = `${idPrefix}-button-${index}`;
 
         return (
-          <div key={item.q} className="border-t border-forest/15">
+          <div key={item.q} className="border-t border-forest/15 first:border-t-0">
             <h3>
               <button
                 type="button"
@@ -26,15 +26,25 @@ export default function Accordion({ items, idPrefix = "faq" }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                className="flex w-full items-start justify-between gap-6 py-6 text-left"
+                className="group flex w-full items-start justify-between gap-6 py-6 text-left"
               >
-                <span className="font-serif text-xl leading-snug text-forest sm:text-2xl">
-                  {item.q}
+                <span className="flex gap-4">
+                  <span
+                    className={cn(
+                      "mt-1 font-sans text-[0.65rem] font-semibold tracking-[0.18em] transition-colors",
+                      isOpen ? "text-terracotta" : "text-muted/50",
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-serif text-xl leading-snug text-forest sm:text-2xl">
+                    {item.q}
+                  </span>
                 </span>
                 <span
                   aria-hidden
                   className={cn(
-                    "relative mt-1 block h-4 w-4 shrink-0 text-gold-deep transition-transform duration-300",
+                    "relative mt-1 block h-4 w-4 shrink-0 text-terracotta transition-transform duration-300",
                     isOpen && "rotate-45",
                   )}
                 >
@@ -55,7 +65,7 @@ export default function Accordion({ items, idPrefix = "faq" }) {
               )}
             >
               <div className="overflow-hidden">
-                <p className="max-w-3xl pb-7 text-[0.95rem] leading-relaxed text-muted">
+                <p className="max-w-3xl pb-7 pl-9 text-[0.95rem] leading-relaxed text-muted">
                   {item.a}
                 </p>
               </div>

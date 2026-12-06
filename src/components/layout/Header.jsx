@@ -38,16 +38,18 @@ export default function Header({ locale, nav }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-forest text-ivory transition-shadow duration-300",
-        scrolled && "shadow-[0_18px_40px_-28px_rgba(0,0,0,0.65)]",
+        "sticky top-0 z-50 border-b bg-forest text-ivory transition-[box-shadow,border-color] duration-300",
+        scrolled
+          ? "border-ivory/10 shadow-[0_20px_44px_-32px_rgba(0,0,0,0.8)]"
+          : "border-transparent",
       )}
     >
-      <div className="container-page flex h-[4.5rem] items-center justify-between gap-6 lg:h-20">
+      <div className="container-page flex h-[4.25rem] items-center justify-between gap-6 lg:h-[4.75rem]">
         <Link href={`/${locale}`} className="shrink-0" aria-label="Huurbaken">
           <Logo priority />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-9 lg:flex" aria-label="Primary">
           {links.map((link) => {
             const active =
               link.href === `/${locale}`
@@ -60,15 +62,17 @@ export default function Header({ locale, nav }) {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-2 text-sm transition-colors",
-                  active ? "text-ivory" : "text-ivory/70 hover:text-ivory",
+                  "relative py-2 text-[0.82rem] tracking-wide transition-colors",
+                  active
+                    ? "text-ivory"
+                    : "text-ivory/65 hover:text-ivory",
                 )}
               >
                 {link.label}
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-x-0 -bottom-0.5 h-px bg-gold transition-transform duration-300",
+                    "absolute inset-x-0 -bottom-px h-px origin-left bg-terracotta transition-transform duration-300",
                     active ? "scale-x-100" : "scale-x-0",
                   )}
                 />
@@ -78,19 +82,18 @@ export default function Header({ locale, nav }) {
         </nav>
 
         <div className="flex items-center gap-5">
-          <LanguageSwitcher
-            locale={locale}
-            label={nav.languageLabel}
-            className="hidden sm:flex"
-          />
-          <Button
-            href={`/${locale}/sell-property`}
-            variant="gold"
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            {nav.cta}
-          </Button>
+          <div className="hidden sm:flex">
+            <LanguageSwitcher locale={locale} label={nav.languageLabel} />
+          </div>
+          <div className="hidden sm:block">
+            <Button
+              href={`/${locale}/sell-property`}
+              variant="accent"
+              size="sm"
+            >
+              {nav.cta}
+            </Button>
+          </div>
 
           <button
             type="button"
@@ -128,29 +131,44 @@ export default function Header({ locale, nav }) {
       <div
         id="mobile-menu"
         className={cn(
-          "fixed inset-0 z-40 bg-forest px-5 pt-28 transition-opacity duration-300 lg:hidden",
-          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+          "fixed inset-0 z-40 flex flex-col bg-forest px-5 pb-10 pt-24 transition-opacity duration-300 lg:hidden",
+          open
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0",
         )}
       >
         <nav className="flex flex-col" aria-label="Mobile">
-          {links.map((link, index) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="flex items-baseline gap-4 border-b border-ivory/10 py-5 font-serif text-2xl text-ivory"
-            >
-              <span className="text-[0.65rem] font-sans font-semibold tracking-[0.2em] text-gold">
-                0{index + 1}
-              </span>
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link, index) => {
+            const active =
+              link.href === `/${locale}`
+                ? pathname === link.href
+                : pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="flex items-baseline gap-4 border-b border-ivory/10 py-5 font-serif text-2xl"
+              >
+                <span
+                  className={cn(
+                    "font-sans text-[0.6rem] font-semibold tracking-[0.2em]",
+                    active ? "text-terracotta" : "text-ivory/40",
+                  )}
+                >
+                  0{index + 1}
+                </span>
+                <span className={active ? "text-ivory" : "text-ivory/85"}>
+                  {link.label}
+                </span>
+              </Link>
+            );
+          })}
         </nav>
-        <div className="mt-8 flex flex-col gap-6">
+        <div className="mt-auto flex flex-col gap-6 pt-8">
           <Button
             href={`/${locale}/sell-property`}
-            variant="gold"
+            variant="accent"
             size="lg"
             onClick={() => setOpen(false)}
           >

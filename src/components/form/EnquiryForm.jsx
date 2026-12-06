@@ -5,8 +5,10 @@ import Button from "@/components/ui/Button";
 import { ApiError } from "@/lib/api";
 import {
   ENQUIRY_STEP_COUNT,
+  MAX_IMAGES,
   firstInvalidStep,
   getInitialValues,
+  imageFileError,
   toPayload,
   validateAll,
   validateStep,
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { useEnquiryDraft } from "@/providers/EnquiryDraftProvider";
 import EnquiryStepFields from "./EnquiryStepFields";
 
+let imageSeq = 0;
+
 export default function EnquiryForm({ locale, dict }) {
   const t = dict.sell;
   const { draft, setDraft } = useEnquiryDraft();
@@ -24,18 +28,22 @@ export default function EnquiryForm({ locale, dict }) {
     () => draft?.values ?? getInitialValues(locale),
   );
   const [step, setStep] = useState(() => draft?.step ?? 0);
+  const [images, setImages] = useState(() => draft?.images ?? []);
+  const [imageError, setImageError] = useState("");
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
+  const [progress, setProgress] = useState(0);
   const [serverError, setServerError] = useState("");
   const [reference, setReference] = useState("");
+  const [photoCount, setPhotoCount] = useState(0);
 
   const submittingRef = useRef(false);
   const topRef = useRef(null);
 
   // Persist the draft above the locale routes so switching language keeps it.
   useEffect(() => {
-    setDraft({ values, step });
-  }, [values, step, setDraft]);
+    setDraft({ values, step, images });
+  }, [values, step, images, setDraft]);
 
   function scrollToTop() {
     const reduce =
@@ -57,6 +65,55 @@ export default function EnquiryForm({ locale, dict }) {
     });
     if (serverError) setServerError("");
   }
+
+  function addImages(fileList) {
+    setImageError("");
+    setImages((previous) => {
+      const next = [...previous];
+      let rejected = "";
+      for (const file of fileList) {
+        if (next.length >= MAX_IMAGES) {
+          rejected = t.upload.errors.count;
+          break;
+        }
+        const problem = imageFileError(file);
+        if (problem) {
+          rejected = t.upload.errors[problem] ?? t.upload.errors.generic;
+          continue;
+        }
+        next.push({
+          id: `img-${(imageSeq += 1)}`,
+          file,
+          name: file.name,
+          size: file.size,
+          preview: URL.createObjectURL(file),
+        });
+      }
+      if (rejected) setImageError(rejected);
+      return next;
+    });
+  }
+
+  function removeImage(id) {
+    setImageError("");
+    setImages((previous) => {
+      const target = previous.find((image) => image.id === id);
+      if (target) URL.revokeObjectURL(target.preview);
+      return previous.filter((image) => image.id !== id);
+    });
+  }
+
+  // Track live object URLs so they can be released on unmount.
+  const urlsRef = useRef(new Set());
+  useEffect(() => {
+    urlsRef.current = new Set(images.map((image) => image.preview));
+  }, [images]);
+  useEffect(
+    () => () => {
+      for (const url of urlsRef.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
 
   function goNext() {
     const stepErrors = validateStep(step, values, t.validation);
@@ -94,10 +151,23 @@ export default function EnquiryForm({ locale, dict }) {
 
     submittingRef.current = true;
     setStatus("submitting");
+    setProgress(0);
     setServerError("");
 
     try {
-      const response = await inquiries.create(toPayload(values, locale));
+      const payload = toPayload(values, locale);
+      const response =
+        images.length > 0
+          ? await inquiries.createWithImages(
+              payload,
+              images.map((image) => image.file),
+              setProgress,
+            )
+          : await inquiries.create(payload);
+
+      const uploaded = images.length;
+      for (const image of images) URL.revokeObjectURL(image.preview);
+      setPhotoCount(uploaded);
       setReference(response?.data?.reference ?? "");
       setStatus("success");
       setDraft(null);
@@ -118,11 +188,15 @@ export default function EnquiryForm({ locale, dict }) {
   }
 
   function resetForm() {
+    for (const image of images) URL.revokeObjectURL(image.preview);
     setValues(getInitialValues(locale));
     setStep(0);
+    setImages([]);
+    setImageError("");
     setErrors({});
     setServerError("");
     setReference("");
+    setPhotoCount(0);
     setStatus("idle");
     setDraft(null);
     scrollToTop();
@@ -132,15 +206,10 @@ export default function EnquiryForm({ locale, dict }) {
     return (
       <div
         ref={topRef}
-        className="scroll-mt-28 border border-forest/15 bg-white p-7 sm:p-10"
+        className="scroll-mt-28 border border-forest/15 bg-white p-7 shadow-soft sm:p-10"
       >
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest text-ivory">
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            fill="none"
-            className="h-6 w-6"
-          >
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="h-6 w-6">
             <path
               d="m5 12 4.5 4.5L19 7"
               stroke="currentColor"
@@ -151,16 +220,12 @@ export default function EnquiryForm({ locale, dict }) {
           </svg>
         </span>
 
-        <h2 className="mt-6 text-3xl text-forest">{t.success.title}</h2>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-          {t.success.text}
-        </p>
+        <h2 className="display-2 mt-6 text-forest">{t.success.title}</h2>
+        <p className="lead mt-4 max-w-xl text-muted">{t.success.text}</p>
 
         {reference && (
-          <div className="mt-8 border border-forest/15 bg-ivory p-5">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">
-              {t.success.referenceLabel}
-            </p>
+          <div className="mt-8 border border-forest/15 bg-alabaster p-5">
+            <p className="label text-muted">{t.success.referenceLabel}</p>
             <p className="mt-2 font-mono text-lg tracking-wide text-forest">
               {reference}
             </p>
@@ -168,6 +233,12 @@ export default function EnquiryForm({ locale, dict }) {
               {t.success.referenceNote}
             </p>
           </div>
+        )}
+
+        {photoCount > 0 && (
+          <p className="mt-4 text-xs text-muted">
+            {t.success.imagesNote.replace("{count}", String(photoCount))}
+          </p>
         )}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -182,31 +253,34 @@ export default function EnquiryForm({ locale, dict }) {
     );
   }
 
+  const lastStep = step === ENQUIRY_STEP_COUNT - 1;
+  const uploading = status === "submitting" && images.length > 0;
+
   return (
     <div ref={topRef} className="scroll-mt-28">
-      <div className="border border-forest/15 bg-white">
+      <div className="border border-forest/15 bg-white shadow-soft">
         <div className="border-b border-forest/15 px-6 py-6 sm:px-8">
-          <ol className="flex gap-3">
+          <ol className="flex gap-2 sm:gap-3">
             {t.steps.map((entry, index) => (
               <li key={entry.n} className="flex-1">
                 <div
                   className={cn(
                     "h-1 w-full transition-colors duration-300",
-                    index <= step ? "bg-gold" : "bg-forest/15",
+                    index <= step ? "bg-terracotta" : "bg-forest/12",
                   )}
                 />
                 <div className="mt-3 flex items-baseline gap-2">
                   <span
                     className={cn(
                       "font-serif text-sm",
-                      index === step ? "text-gold-deep" : "text-muted/60",
+                      index === step ? "text-terracotta" : "text-muted/60",
                     )}
                   >
                     {entry.n}
                   </span>
                   <span
                     className={cn(
-                      "text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
+                      "hidden text-[0.62rem] font-semibold uppercase tracking-[0.14em] sm:inline",
                       index === step ? "text-forest" : "text-muted/60",
                     )}
                   >
@@ -219,12 +293,13 @@ export default function EnquiryForm({ locale, dict }) {
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="px-6 py-7 sm:px-8 sm:py-8">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gold-deep">
-              {dict.common.step} {step + 1} {dict.common.of}{" "}
-              {ENQUIRY_STEP_COUNT}
+          <div className="px-6 py-7 sm:px-8 sm:py-9">
+            <p className="label text-terracotta-deep">
+              {dict.common.step} {step + 1} {dict.common.of} {ENQUIRY_STEP_COUNT}
             </p>
-            <h2 className="mt-3 text-2xl text-forest">{t.steps[step].title}</h2>
+            <h2 className="mt-3 text-2xl text-forest sm:text-3xl">
+              {t.steps[step].title}
+            </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {t.steps[step].text}
             </p>
@@ -237,6 +312,10 @@ export default function EnquiryForm({ locale, dict }) {
                 onChange={handleChange}
                 dict={dict}
                 locale={locale}
+                images={images}
+                imageError={imageError}
+                onAddImages={addImages}
+                onRemoveImage={removeImage}
               />
             </div>
 
@@ -250,13 +329,29 @@ export default function EnquiryForm({ locale, dict }) {
             )}
           </div>
 
+          {uploading && (
+            <div className="px-6 pb-5 sm:px-8">
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>{t.upload.uploading}</span>
+                <span className="tabular-nums">{progress}%</span>
+              </div>
+              <div className="mt-2 h-1 w-full overflow-hidden bg-forest/10">
+                <div
+                  className="h-full bg-terracotta transition-[width] duration-200"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col-reverse gap-3 border-t border-forest/15 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div>
               {step > 0 ? (
                 <button
                   type="button"
                   onClick={goBack}
-                  className="text-sm font-medium text-forest transition-colors hover:text-gold-deep"
+                  disabled={status === "submitting"}
+                  className="text-sm font-medium text-forest transition-colors hover:text-terracotta-deep disabled:opacity-50"
                 >
                   ← {dict.common.previous}
                 </button>
@@ -265,19 +360,27 @@ export default function EnquiryForm({ locale, dict }) {
               )}
             </div>
 
-            {step < ENQUIRY_STEP_COUNT - 1 ? (
+            {!lastStep ? (
               <Button type="button" onClick={goNext}>
                 {dict.common.next}
               </Button>
             ) : (
-              <Button type="submit" disabled={status === "submitting"}>
+              <Button
+                type="submit"
+                variant="accent"
+                disabled={status === "submitting"}
+              >
                 {status === "submitting" && (
                   <span
                     aria-hidden
-                    className="h-4 w-4 animate-spin rounded-full border-2 border-ivory/30 border-t-ivory"
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
                   />
                 )}
-                {status === "submitting" ? t.submitting : t.submit}
+                {uploading
+                  ? `${t.upload.uploading} ${progress}%`
+                  : status === "submitting"
+                    ? t.submitting
+                    : t.submit}
               </Button>
             )}
           </div>
