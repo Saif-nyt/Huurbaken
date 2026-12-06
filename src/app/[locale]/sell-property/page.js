@@ -24,60 +24,43 @@ export default async function SellPropertyPage({ params }) {
       />
 
       <section className="bg-alabaster">
-        <Container className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-14 lg:py-20">
-          <aside className="lg:col-span-4">
-            <div className="lg:sticky lg:top-28">
-              <p className="label text-muted">{dict.nav.howItWorks}</p>
-              <ol className="mt-5 border-t border-forest/15">
-                {t.steps.map((entry) => (
+        <Container className="py-14 lg:py-20">
+          <div className="mb-10 grid gap-6 border-b border-forest/15 pb-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="spec text-terracotta-deep">{t.panel.kicker}</p>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+                {t.introText}
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 lg:pl-10">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {dict.hero.trust.map((item) => (
                   <li
-                    key={entry.n}
-                    className="flex gap-4 border-b border-forest/15 py-5"
+                    key={item}
+                    className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted"
                   >
-                    <span className="font-serif text-lg leading-none text-terracotta">
-                      {entry.n}
-                    </span>
-                    <div>
-                      <h2 className="text-base text-forest">{entry.title}</h2>
-                      <p className="mt-1 text-sm leading-relaxed text-muted">
-                        {entry.text}
-                      </p>
-                    </div>
+                    <span
+                      aria-hidden
+                      className="h-1 w-1 rounded-full bg-terracotta"
+                    />
+                    {item}
                   </li>
                 ))}
-              </ol>
-
-              <div className="mt-8">
-                <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                  {dict.hero.trust.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted"
-                    >
-                      <span
-                        aria-hidden
-                        className="h-1 w-1 rounded-full bg-terracotta"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 text-xs leading-relaxed text-muted">
-                  {t.asidePrivacy}{" "}
-                  <Link
-                    href={`/${locale}/privacy`}
-                    className="text-forest underline underline-offset-2 hover:text-terracotta-deep"
-                  >
-                    {t.privacyLink}
-                  </Link>
-                </p>
-              </div>
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-muted">
+                {t.asidePrivacy}{" "}
+                <Link
+                  href={`/${locale}/privacy`}
+                  className="text-forest underline underline-offset-2 hover:text-terracotta-deep"
+                >
+                  {t.privacyLink}
+                </Link>
+              </p>
             </div>
-          </aside>
-
-          <div className="lg:col-span-8">
-            <EnquiryForm locale={locale} dict={dict} />
           </div>
+
+          <EnquiryForm locale={locale} dict={dict} />
         </Container>
       </section>
     </>

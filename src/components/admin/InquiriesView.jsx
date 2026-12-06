@@ -19,6 +19,24 @@ export default function InquiriesView() {
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ status: "loading" });
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+
+  async function handleExport() {
+    setExporting(true);
+    setExportError("");
+    try {
+      await admin.exportCsv({
+        q: debouncedQuery || undefined,
+        status: status || undefined,
+        propertyType: propertyType || undefined,
+      });
+    } catch (error) {
+      setExportError(error.message);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -73,12 +91,41 @@ export default function InquiriesView() {
           </p>
         </div>
         {result.status === "ready" && (
-          <p className="text-sm text-muted">
-            <span className="font-serif text-2xl text-forest">
-              {result.pagination.total}
-            </span>{" "}
-            enquir{result.pagination.total === 1 ? "y" : "ies"}
-          </p>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <p className="text-sm text-muted">
+              <span className="font-serif text-2xl text-forest">
+                {result.pagination.total}
+              </span>{" "}
+              enquir{result.pagination.total === 1 ? "y" : "ies"}
+            </p>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting || result.pagination.total === 0}
+              className="inline-flex h-10 items-center gap-2 border border-forest/20 px-4 text-sm text-forest transition-colors hover:bg-forest hover:text-ivory disabled:pointer-events-none disabled:opacity-40"
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4"
+              >
+                <path
+                  d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {exporting ? "Exporting…" : "Export CSV"}
+            </button>
+            {exportError && (
+              <p role="alert" className="text-xs text-red-700">
+                {exportError}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

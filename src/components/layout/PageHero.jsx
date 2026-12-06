@@ -25,7 +25,7 @@ export default function PageHero({
 
       <Container
         className={cn(
-          "relative grid gap-10 py-14 sm:py-16 lg:items-center lg:py-20",
+          "relative grid gap-10 pb-14 pt-32 sm:pb-16 sm:pt-36 lg:items-center lg:pb-20 lg:pt-44",
           image ? "lg:grid-cols-12" : "lg:grid-cols-12",
         )}
       >

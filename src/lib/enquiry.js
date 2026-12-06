@@ -6,8 +6,8 @@ import {
   isValidPostalCode,
 } from "./utils";
 
-// Steps: 0 Property · 1 Details · 2 Photographs (optional) · 3 Contact
-export const ENQUIRY_STEP_COUNT = 4;
+// Steps: 0 Identity · 1 Characteristics · 2 Sale · 3 Photographs · 4 Contact · 5 Review
+export const ENQUIRY_STEP_COUNT = 6;
 
 export const MAX_IMAGES = 5;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -34,6 +34,7 @@ export function getInitialValues(locale) {
     address: "",
     postalCode: "",
     city: "",
+    federalState: "",
     country: DEFAULT_COUNTRY_BY_LOCALE[locale] ?? "Deutschland",
     units: "",
     livingArea: "",
@@ -41,6 +42,7 @@ export function getInitialValues(locale) {
     constructionYear: "",
     occupancy: "",
     condition: "",
+    tenantInfo: "",
     timeframe: "",
     price: "",
     message: "",
@@ -66,17 +68,18 @@ export function validateStep(step, values, messages) {
       errors.postalCode = messages.postalCode;
     if (!values.city.trim()) errors.city = messages.required;
     if (!values.country.trim()) errors.country = messages.required;
+  }
+
+  if (step === 1) {
+    if (!values.occupancy) errors.occupancy = messages.select;
+    if (!values.condition) errors.condition = messages.select;
+
     if (
       values.units !== "" &&
       (!Number.isInteger(Number(values.units)) || Number(values.units) < 0)
     ) {
       errors.units = messages.number;
     }
-  }
-
-  if (step === 1) {
-    if (!values.occupancy) errors.occupancy = messages.select;
-    if (!values.condition) errors.condition = messages.select;
 
     for (const key of ["livingArea", "plotArea"]) {
       if (values[key] !== "" && !isPositiveNumber(values[key])) {
@@ -90,15 +93,17 @@ export function validateStep(step, values, messages) {
         errors.constructionYear = messages.number;
       }
     }
+  }
 
+  if (step === 2) {
     if (values.price !== "" && !isPositiveNumber(values.price)) {
       errors.price = messages.number;
     }
   }
 
-  // Step 2 (photographs) is entirely optional and has no blocking fields.
+  // Step 3 (photographs) and step 5 (review) have no blocking fields.
 
-  if (step === 3) {
+  if (step === 4) {
     if (!values.firstName.trim()) errors.firstName = messages.required;
     if (!values.lastName.trim()) errors.lastName = messages.required;
     if (!values.email.trim()) errors.email = messages.required;
@@ -112,7 +117,7 @@ export function validateStep(step, values, messages) {
 }
 
 export function validateAll(values, messages) {
-  return [0, 1, 2, 3].reduce(
+  return [0, 1, 2, 3, 4, 5].reduce(
     (all, step) => ({ ...all, ...validateStep(step, values, messages) }),
     {},
   );
@@ -120,7 +125,7 @@ export function validateAll(values, messages) {
 
 /** Returns the first step that still has errors, or null when valid. */
 export function firstInvalidStep(values, messages) {
-  const step = [0, 1, 2, 3].find(
+  const step = [0, 1, 2, 3, 4, 5].find(
     (index) => Object.keys(validateStep(index, values, messages)).length > 0,
   );
   return step ?? null;
@@ -138,6 +143,7 @@ export function toPayload(values, locale) {
     address: values.address.trim(),
     postalCode: values.postalCode.trim(),
     city: values.city.trim(),
+    federalState: values.federalState?.trim() || undefined,
     country: values.country.trim(),
     units: optionalNumber(values.units),
     livingArea: optionalNumber(values.livingArea),
@@ -145,6 +151,7 @@ export function toPayload(values, locale) {
     constructionYear: optionalNumber(values.constructionYear),
     occupancy: values.occupancy,
     condition: values.condition,
+    tenantInfo: values.tenantInfo?.trim() || undefined,
     timeframe: values.timeframe || undefined,
     priceExpectation: optionalNumber(values.price),
     message: values.message.trim() || undefined,

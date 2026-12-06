@@ -65,3 +65,33 @@ export const DEFAULT_COUNTRY_BY_LOCALE = {
   de: "Deutschland",
   en: "Germany",
 };
+
+// German federal states, used by the dossier identity step.
+export const FEDERAL_STATES = [
+  "Baden-Württemberg",
+  "Bayern",
+  "Berlin",
+  "Brandenburg",
+  "Bremen",
+  "Hamburg",
+  "Hessen",
+  "Mecklenburg-Vorpommern",
+  "Niedersachsen",
+  "Nordrhein-Westfalen",
+  "Rheinland-Pfalz",
+  "Saarland",
+  "Sachsen",
+  "Sachsen-Anhalt",
+  "Schleswig-Holstein",
+  "Thüringen",
+];
+
+// The four primary dossier property categories, each mapped to the schema enum
+// plus secondary types so nothing from the existing API is lost.
+export const DOSSIER_PROPERTY_CARDS = [
+  { value: "apartment", aliases: [] },
+  { value: "single_family", aliases: [] },
+  { value: "multi_family", aliases: [] },
+  { value: "mixed_use", aliases: [] },
+];
+

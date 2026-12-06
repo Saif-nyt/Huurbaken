@@ -1,4 +1,4 @@
-import CtaBand from "@/components/home/CtaBand";
+import ClosingCta from "@/components/home/ClosingCta";
 import Container from "@/components/ui/Container";
 import PageHero from "@/components/layout/PageHero";
 import Reveal from "@/components/ui/Reveal";
@@ -21,7 +21,8 @@ export default async function HowItWorksPage({ params }) {
         eyebrow={page.hero.eyebrow}
         title={page.hero.title}
         text={page.hero.text}
-        image="/images/building-corner.jpg"
+        image="/images/apartment-altbau.jpg"
+        imageAlt={page.hero.imageAlt}
       />
 
       <section className="bg-alabaster py-16 lg:py-24">
@@ -64,7 +65,7 @@ export default async function HowItWorksPage({ params }) {
         </Container>
       </section>
 
-      <CtaBand locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} />
     </>
   );
 }

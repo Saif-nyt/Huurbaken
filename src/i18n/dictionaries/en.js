@@ -78,14 +78,51 @@ const en = {
 
   hero: {
     eyebrow: "Direct property acquisition",
-    title: "We buy properties. Directly. Personally.",
-    text: "Do you own a property — rented, partly rented or vacant? Share the details with us. We review your information confidentially and without obligation, and get back to you in person.",
+    title: "Sell your property. Move forward with clarity.",
+    titleLines: ["Sell your property.", "Move forward with clarity."],
+    text: "We review your property personally and guide you through a transparent, discreet sale.",
     primary: "Submit your property",
-    secondary: "How it works",
+    secondary: "Our process",
     trust: ["Confidential", "Non-binding", "Personal"],
     caption: "Residential buildings · Apartment buildings · Investment properties",
+    scroll: "Scroll",
+    planLabel: "Facade / Existing survey",
     imageAlt:
       "Modern residential building with a clear facade and restrained lines",
+  },
+
+  sections: {
+    introduction: "Introduction",
+    perspective: "The approach",
+    journey: "The acquisition",
+    types: "The property",
+    why: "Why Huurbaken",
+    dossier: "The dossier",
+    faq: "Questions",
+    closing: "Your next chapter",
+  },
+
+  frames: {
+    perspective: "Interior / Study",
+    typesA: "Facade / Apartment building",
+    typesB: "Street / Existing stock",
+    typesC: "Apartment / Contemporary",
+    dossier: "Dossier / Preview",
+    meta: "Berlin / Residential",
+  },
+
+  dossier: {
+    label: "The dossier",
+    title: "Let's understand your property.",
+    text: "Not an anonymous contact form, but a structured property dossier: identity, substance, expectation, photographs and contact — across six legible steps.",
+    primary: "Start the dossier",
+    secondary: "See the process",
+    points: [
+      "Six guided steps",
+      "A live document preview",
+      "Go back and edit at any time",
+    ],
+    note: "The dossier is non-binding. It creates no obligation to sell.",
   },
 
   values: {
@@ -116,6 +153,10 @@ const en = {
     eyebrow: "Property types",
     title: "Properties we consider",
     text: "We look at rented and vacant properties alike. Every enquiry is reviewed individually — there is no entitlement to an acquisition.",
+    imageAlt:
+      "Facade of an apartment building with evenly arranged balconies",
+    imageAltSecondary:
+      "Renovated period facade in Berlin with regular window bays",
     items: [
       { name: "Residential buildings", text: "Multi-storey residential properties in existing stock." },
       { name: "Apartment buildings", text: "Properties with several residential units." },
@@ -166,7 +207,8 @@ const en = {
     ],
     quote:
       "We take time for the property and for the people who want to sell it.",
-    imageAlt: "Residential building with a view of the facade and a quiet setting",
+    imageAlt:
+      "Modern apartment building in an urban setting at dusk",
   },
 
   faqPreview: {
@@ -201,6 +243,8 @@ const en = {
       eyebrow: "Process",
       title: "From the first form to handover",
       text: "A direct acquisition is not an anonymous procedure. We explain every step and give you the time you need.",
+      imageAlt:
+        "Apartment building in a quiet residential location, facade view",
     },
     detailTitle: "What happens at each step",
     steps: [
@@ -238,6 +282,8 @@ const en = {
       title: "A buyer, not a marketplace",
       text: "Huurbaken is not a portal and not an agency brokerage. We acquire properties ourselves and meet owners as a direct buyer.",
     },
+    imageAlt:
+      "Modern residential interior with clean lines and plenty of daylight",
     approach: {
       title: "How we work",
       text: "We buy selected properties into our own portfolio. The property itself is at the centre: its location, condition and outlook. That is why we review every enquiry individually rather than by fixed criteria.",
@@ -343,36 +389,56 @@ const en = {
   sell: {
     hero: {
       eyebrow: "Submit your property",
-      title: "Share your property details",
-      text: "In a few steps we record what your property is about. Your details are treated confidentially and commit you to nothing.",
+      title: "Let's understand your property",
+      text: "The dossier guides you through the key details in six steps. Confidential, non-binding and interruptible at any time.",
     },
     introText: "Required fields are marked with *. Fields you do not know can be left empty.",
+    asideTitle: "The dossier",
+    typeHelp: {
+      apartment: "Individual residential unit",
+      single_family: "Single-family property",
+      multi_family: "Multiple residential units",
+      mixed_use: "Residential and commercial",
+    },
+    typeOther: "Other property type",
     asidePrivacy:
       "Your details are treated confidentially and used only to review your enquiry.",
     steps: [
       {
         n: "01",
         title: "Property",
-        short: "Basics",
+        short: "Identity",
         text: "Which property is it and where is it located?",
       },
       {
         n: "02",
-        title: "Property details",
-        short: "Details",
+        title: "Characteristics",
+        short: "Substance",
         text: "Area, condition and tenancy — as far as known.",
       },
       {
         n: "03",
+        title: "Sale",
+        short: "Expectation",
+        text: "Price expectation and timeframe — both optional.",
+      },
+      {
+        n: "04",
         title: "Photographs",
         short: "Optional",
         text: "Photos help us assess the property — but they are not required.",
       },
       {
-        n: "04",
+        n: "05",
         title: "Contact",
         short: "Your details",
         text: "How can we best reach you?",
+      },
+      {
+        n: "06",
+        title: "Review",
+        short: "Dossier",
+        text: "Your dossier at a glance — before you submit it.",
       },
     ],
     fields: {
@@ -380,6 +446,7 @@ const en = {
       address: "Street and number",
       postalCode: "Postal code",
       city: "City",
+      federalState: "Federal state",
       country: "Country",
       units: "Number of residential units",
       livingArea: "Living area (approx. m²)",
@@ -387,6 +454,7 @@ const en = {
       constructionYear: "Year built (if known)",
       occupancy: "Occupancy",
       condition: "Condition",
+      tenantInfo: "Tenant information (optional)",
       timeframe: "Selling timeframe",
       price: "Price expectation (€, optional)",
       message: "Additional information",
@@ -402,10 +470,12 @@ const en = {
       address: "e.g. Lindenstrasse 12",
       postalCode: "e.g. 10115",
       city: "e.g. Berlin",
+      federalState: "Please choose …",
       units: "e.g. 6",
       livingArea: "e.g. 420",
       plotArea: "e.g. 600",
       constructionYear: "e.g. 1968",
+      tenantInfo: "e.g. 4 apartments rented, leases in place since …",
       price: "e.g. 1,200,000",
       message: "Additional notes on condition, tenants or special features …",
       firstName: "e.g. Anna",
@@ -422,8 +492,36 @@ const en = {
     privacyLink: "privacy policy",
     privacyAfter:
       " and agree to the processing of my details to handle this enquiry. *",
-    submit: "Submit enquiry",
-    submitting: "Submitting enquiry …",
+    submit: "Submit dossier",
+    submitting: "Submitting dossier …",
+    review: {
+      title: "Your dossier at a glance",
+      text: "Please check your details. Use “Edit” to go back — nothing is lost.",
+      edit: "Edit",
+      empty: "Not provided yet",
+      photosNone: "No photos added",
+      accepted: "Confirmed",
+      disclaimer:
+        "By submitting you provide your details for review. No obligation to sell and no entitlement to an offer arises.",
+    },
+    panel: {
+      kicker: "Huurbaken / Property Dossier",
+      profile: "Property Profile",
+      subtitle: "New property submission",
+      awaiting: "Awaiting information",
+      live: "Live preview",
+      complete: "Complete",
+      helper:
+        "The preview updates with every entry. Use “Edit” to reopen a step.",
+      location: "Location",
+      type: "Property type",
+      size: "Size",
+      occupancy: "Occupancy",
+      condition: "Condition",
+      photos: "Photographs",
+      owner: "Owner",
+      units: "Units",
+    },
     hintOccupancy: "Rented properties are welcome too.",
     hintUnknown: "Not sure? Simply leave the field empty.",
     upload: {

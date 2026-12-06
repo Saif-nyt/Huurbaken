@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CtaBand from "@/components/home/CtaBand";
+import ClosingCta from "@/components/home/ClosingCta";
 import PageHero from "@/components/layout/PageHero";
 import Accordion from "@/components/ui/Accordion";
 import Container from "@/components/ui/Container";
@@ -45,7 +45,7 @@ export default async function FaqPage({ params }) {
         </Container>
       </section>
 
-      <CtaBand locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} />
     </>
   );
 }

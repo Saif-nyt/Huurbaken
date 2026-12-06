@@ -1,17 +1,115 @@
 import Link from "next/link";
+import { DOSSIER_PROPERTY_CARDS, FEDERAL_STATES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import EnquiryReview from "./EnquiryReview";
 import { Field, Input, Select, Textarea } from "./Field";
 import ImageUpload from "./ImageUpload";
 
-function Options({ group, dict, placeholder }) {
+function Options({ group, dict, placeholder, exclude = [] }) {
   return (
     <>
       <option value="">{placeholder}</option>
-      {Object.entries(dict.options[group]).map(([value, label]) => (
-        <option key={value} value={value}>
-          {label}
-        </option>
-      ))}
+      {Object.entries(dict.options[group])
+        .filter(([value]) => !exclude.includes(value))
+        .map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
     </>
+  );
+}
+
+function TypeCards({ values, errors, onChange, dict }) {
+  const cardValues = DOSSIER_PROPERTY_CARDS.map((card) => card.value);
+
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="text-[0.82rem] font-semibold text-forest">
+        {dict.sell.fields.propertyType}
+        <span aria-hidden className="ml-1 text-terracotta">
+          *
+        </span>
+      </legend>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {DOSSIER_PROPERTY_CARDS.map((card, index) => {
+          const selected = values.propertyType === card.value;
+          return (
+            <label
+              key={card.value}
+              className={cn(
+                "group relative flex cursor-pointer items-start gap-4 border p-4 transition-colors duration-300",
+                selected
+                  ? "border-terracotta bg-terracotta/[0.045]"
+                  : "border-forest/15 bg-white hover:border-forest/35",
+              )}
+            >
+              <input
+                type="radio"
+                name="propertyType"
+                value={card.value}
+                checked={selected}
+                onChange={() => onChange("propertyType", card.value)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                  selected ? "border-terracotta" : "border-forest/30",
+                )}
+              >
+                {selected && (
+                  <span className="h-2 w-2 rounded-full bg-terracotta" />
+                )}
+              </span>
+              <span>
+                <span className="flex items-baseline gap-2">
+                  <span className="spec text-muted/70">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-sm font-semibold text-forest">
+                    {dict.options.propertyType[card.value]}
+                  </span>
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted">
+                  {dict.sell.typeHelp[card.value]}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+
+      {errors.propertyType && (
+        <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+          {errors.propertyType}
+        </p>
+      )}
+
+      <div className="mt-4">
+        <Field
+          id="propertyTypeOther"
+          label={dict.sell.typeOther}
+          hint={dict.sell.hintUnknown}
+        >
+          <Select
+            id="propertyTypeOther"
+            name="propertyTypeOther"
+            value={cardValues.includes(values.propertyType) ? "" : values.propertyType}
+            onChange={(event) => onChange("propertyType", event.target.value)}
+          >
+            <Options
+              group="propertyType"
+              dict={dict}
+              placeholder={dict.sell.placeholders.propertyType}
+              exclude={cardValues}
+            />
+          </Select>
+        </Field>
+      </div>
+    </fieldset>
   );
 }
 
@@ -26,6 +124,7 @@ export default function EnquiryStepFields({
   imageError,
   onAddImages,
   onRemoveImage,
+  onEditStep,
 }) {
   const labels = dict.sell.fields;
   const placeholders = dict.sell.placeholders;
@@ -38,26 +137,12 @@ export default function EnquiryStepFields({
   if (step === 0) {
     return (
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          id="propertyType"
-          label={labels.propertyType}
-          required
-          error={errors.propertyType}
-        >
-          <Select
-            id="propertyType"
-            name="propertyType"
-            value={values.propertyType}
-            onChange={handle("propertyType")}
-            error={errors.propertyType}
-          >
-            <Options
-              group="propertyType"
-              dict={dict}
-              placeholder={placeholders.propertyType}
-            />
-          </Select>
-        </Field>
+        <TypeCards
+          values={values}
+          errors={errors}
+          onChange={onChange}
+          dict={dict}
+        />
 
         <Field
           id="address"
@@ -107,6 +192,23 @@ export default function EnquiryStepFields({
           />
         </Field>
 
+        <Field id="federalState" label={labels.federalState}>
+          <Select
+            id="federalState"
+            name="federalState"
+            autoComplete="address-level1"
+            value={values.federalState}
+            onChange={handle("federalState")}
+          >
+            <option value="">{placeholders.federalState}</option>
+            {FEDERAL_STATES.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
         <Field id="country" label={labels.country} required error={errors.country}>
           <Input
             id="country"
@@ -117,13 +219,14 @@ export default function EnquiryStepFields({
             error={errors.country}
           />
         </Field>
+      </div>
+    );
+  }
 
-        <Field
-          id="units"
-          label={labels.units}
-          error={errors.units}
-          hint={dict.sell.hintUnknown}
-        >
+  if (step === 1) {
+    return (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="units" label={labels.units} error={errors.units}>
           <Input
             id="units"
             name="units"
@@ -137,13 +240,7 @@ export default function EnquiryStepFields({
             error={errors.units}
           />
         </Field>
-      </div>
-    );
-  }
 
-  if (step === 1) {
-    return (
-      <div className="grid gap-5 sm:grid-cols-2">
         <Field id="livingArea" label={labels.livingArea} error={errors.livingArea}>
           <Input
             id="livingArea"
@@ -235,6 +332,42 @@ export default function EnquiryStepFields({
           </Select>
         </Field>
 
+        <Field
+          id="tenantInfo"
+          label={labels.tenantInfo}
+          error={errors.tenantInfo}
+          className="sm:col-span-2"
+        >
+          <Textarea
+            id="tenantInfo"
+            name="tenantInfo"
+            placeholder={placeholders.tenantInfo}
+            value={values.tenantInfo}
+            onChange={handle("tenantInfo")}
+            error={errors.tenantInfo}
+          />
+        </Field>
+      </div>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="price" label={labels.price} error={errors.price}>
+          <Input
+            id="price"
+            name="price"
+            type="number"
+            min="0"
+            inputMode="numeric"
+            placeholder={placeholders.price}
+            value={values.price}
+            onChange={handle("price")}
+            error={errors.price}
+          />
+        </Field>
+
         <Field id="timeframe" label={labels.timeframe} error={errors.timeframe}>
           <Select
             id="timeframe"
@@ -249,20 +382,6 @@ export default function EnquiryStepFields({
               placeholder={placeholders.timeframe}
             />
           </Select>
-        </Field>
-
-        <Field id="price" label={labels.price} error={errors.price} className="sm:col-span-2">
-          <Input
-            id="price"
-            name="price"
-            type="number"
-            min="0"
-            inputMode="numeric"
-            placeholder={placeholders.price}
-            value={values.price}
-            onChange={handle("price")}
-            error={errors.price}
-          />
         </Field>
 
         <Field
@@ -284,7 +403,7 @@ export default function EnquiryStepFields({
     );
   }
 
-  if (step === 2) {
+  if (step === 3) {
     return (
       <ImageUpload
         images={images}
@@ -296,138 +415,150 @@ export default function EnquiryStepFields({
     );
   }
 
-  return (
-    <div className="grid gap-5 sm:grid-cols-2">
-      <Field
-        id="firstName"
-        label={labels.firstName}
-        required
-        error={errors.firstName}
-      >
-        <Input
+  if (step === 4) {
+    return (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
           id="firstName"
-          name="firstName"
-          autoComplete="given-name"
-          placeholder={placeholders.firstName}
-          value={values.firstName}
-          onChange={handle("firstName")}
+          label={labels.firstName}
+          required
           error={errors.firstName}
-        />
-      </Field>
+        >
+          <Input
+            id="firstName"
+            name="firstName"
+            autoComplete="given-name"
+            placeholder={placeholders.firstName}
+            value={values.firstName}
+            onChange={handle("firstName")}
+            error={errors.firstName}
+          />
+        </Field>
 
-      <Field
-        id="lastName"
-        label={labels.lastName}
-        required
-        error={errors.lastName}
-      >
-        <Input
+        <Field
           id="lastName"
-          name="lastName"
-          autoComplete="family-name"
-          placeholder={placeholders.lastName}
-          value={values.lastName}
-          onChange={handle("lastName")}
+          label={labels.lastName}
+          required
           error={errors.lastName}
-        />
-      </Field>
+        >
+          <Input
+            id="lastName"
+            name="lastName"
+            autoComplete="family-name"
+            placeholder={placeholders.lastName}
+            value={values.lastName}
+            onChange={handle("lastName")}
+            error={errors.lastName}
+          />
+        </Field>
 
-      <Field id="email" label={labels.email} required error={errors.email}>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder={placeholders.email}
-          value={values.email}
-          onChange={handle("email")}
-          error={errors.email}
-        />
-      </Field>
+        <Field id="email" label={labels.email} required error={errors.email}>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder={placeholders.email}
+            value={values.email}
+            onChange={handle("email")}
+            error={errors.email}
+          />
+        </Field>
 
-      <Field id="phone" label={labels.phone} required error={errors.phone}>
-        <Input
-          id="phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder={placeholders.phone}
-          value={values.phone}
-          onChange={handle("phone")}
-          error={errors.phone}
-        />
-      </Field>
+        <Field id="phone" label={labels.phone} required error={errors.phone}>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder={placeholders.phone}
+            value={values.phone}
+            onChange={handle("phone")}
+            error={errors.phone}
+          />
+        </Field>
 
-      <Field
-        id="contactMethod"
-        label={labels.contactMethod}
-        error={errors.contactMethod}
-      >
-        <Select
+        <Field
           id="contactMethod"
-          name="contactMethod"
-          value={values.contactMethod}
-          onChange={handle("contactMethod")}
+          label={labels.contactMethod}
           error={errors.contactMethod}
+          className="sm:col-span-2"
         >
-          <Options
-            group="contactMethod"
-            dict={dict}
-            placeholder={placeholders.contactMethod}
-          />
-        </Select>
-      </Field>
-
-      <div className="sm:col-span-2">
-        <label
-          htmlFor="privacy"
-          className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted"
-        >
-          <input
-            id="privacy"
-            name="privacy"
-            type="checkbox"
-            checked={values.privacy}
-            onChange={handle("privacy")}
-            aria-invalid={errors.privacy ? "true" : undefined}
-            aria-describedby={errors.privacy ? "privacy-error" : undefined}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-forest"
-          />
-          <span>
-            {dict.sell.privacyBefore}
-            <Link
-              href={`/${locale}/privacy`}
-              className="text-forest underline underline-offset-2 hover:text-gold-deep"
-            >
-              {dict.sell.privacyLink}
-            </Link>
-            {dict.sell.privacyAfter}
-          </span>
-        </label>
-        {errors.privacy && (
-          <p
-            id="privacy-error"
-            role="alert"
-            className="mt-2 text-xs font-medium text-red-700"
+          <Select
+            id="contactMethod"
+            name="contactMethod"
+            value={values.contactMethod}
+            onChange={handle("contactMethod")}
+            error={errors.contactMethod}
           >
-            {errors.privacy}
-          </p>
-        )}
-      </div>
+            <Options
+              group="contactMethod"
+              dict={dict}
+              placeholder={placeholders.contactMethod}
+            />
+          </Select>
+        </Field>
 
-      {/* Honeypot: hidden from people, tempting for bots. */}
-      <div className="sr-only" aria-hidden="true">
-        <label htmlFor="website">Website</label>
-        <input
-          id="website"
-          name="website"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={values.honeypot}
-          onChange={handle("honeypot")}
-        />
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="privacy"
+            className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted"
+          >
+            <input
+              id="privacy"
+              name="privacy"
+              type="checkbox"
+              checked={values.privacy}
+              onChange={handle("privacy")}
+              aria-invalid={errors.privacy ? "true" : undefined}
+              aria-describedby={errors.privacy ? "privacy-error" : undefined}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-forest"
+            />
+            <span>
+              {dict.sell.privacyBefore}
+              <Link
+                href={`/${locale}/privacy`}
+                className="text-forest underline underline-offset-2 hover:text-terracotta-deep"
+              >
+                {dict.sell.privacyLink}
+              </Link>
+              {dict.sell.privacyAfter}
+            </span>
+          </label>
+          {errors.privacy && (
+            <p
+              id="privacy-error"
+              role="alert"
+              className="mt-2 text-xs font-medium text-red-700"
+            >
+              {errors.privacy}
+            </p>
+          )}
+        </div>
+
+        {/* Honeypot: hidden from people, tempting for bots. */}
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={values.honeypot}
+            onChange={handle("honeypot")}
+          />
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <EnquiryReview
+      values={values}
+      images={images}
+      dict={dict}
+      onEdit={onEditStep}
+    />
   );
 }

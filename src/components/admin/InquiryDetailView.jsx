@@ -334,6 +334,7 @@ export default function InquiryDetailView() {
               label="Location"
               value={`${inquiry.postalCode} ${inquiry.city}, ${inquiry.country}`}
             />
+            <DetailRow label="Federal state" value={inquiry.federalState} />
             <DetailRow label="Residential units" value={inquiry.units} />
             <DetailRow
               label="Living area"
@@ -352,6 +353,7 @@ export default function InquiryDetailView() {
               label="Condition"
               value={typeLabel("condition", inquiry.condition)}
             />
+            <DetailRow label="Tenant information" value={inquiry.tenantInfo} />
             <DetailRow
               label="Selling timeframe"
               value={
@@ -413,25 +415,48 @@ export default function InquiryDetailView() {
             />
           </dl>
 
-          <h2 className="mt-10 text-lg text-forest">Internal notes</h2>
-          {inquiry.notes?.length ? (
-            <ul className="mt-3 space-y-3">
-              {inquiry.notes.map((note, index) => (
-                <li
-                  key={index}
-                  className="border-l-2 border-terracotta/50 bg-white px-4 py-3"
-                >
-                  <p className="text-sm text-forest">{note.text}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {note.authorEmail ? `${note.authorEmail} · ` : ""}
-                    {formatDateTime(note.createdAt, "en")}
+          <h2 className="mt-10 text-lg text-forest">Activity timeline</h2>
+          <ol className="mt-4 border-l border-forest/15">
+            <li className="relative pb-5 pl-5">
+              <span className="absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-terracotta" />
+              <p className="text-sm text-forest">Enquiry submitted</p>
+              <p className="mt-0.5 text-xs text-muted">
+                {formatDateTime(inquiry.createdAt, "en")}
+                {inquiry.language ? ` · ${inquiry.language.toUpperCase()}` : ""}
+              </p>
+            </li>
+            {(inquiry.notes ?? []).map((note, index) => (
+              <li key={index} className="relative pb-5 pl-5">
+                <span
+                  className={
+                    note.kind === "status"
+                      ? "absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-terracotta"
+                      : "absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-forest/40"
+                  }
+                />
+                {note.kind === "status" && (
+                  <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-terracotta-deep">
+                    Status
+                  </p>
+                )}
+                <p className="text-sm text-forest">{note.text}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {note.authorEmail ? `${note.authorEmail} · ` : ""}
+                  {formatDateTime(note.createdAt, "en")}
+                </p>
+              </li>
+            ))}
+            {inquiry.updatedAt &&
+              inquiry.updatedAt !== inquiry.createdAt && (
+                <li className="relative pl-5">
+                  <span className="absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-forest/25" />
+                  <p className="text-sm text-muted">Last updated</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {formatDateTime(inquiry.updatedAt, "en")}
                   </p>
                 </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-muted">No notes yet.</p>
-          )}
+              )}
+          </ol>
         </section>
 
         {/* 9. Status + 10. submission date + management */}

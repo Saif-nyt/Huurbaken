@@ -1,5 +1,5 @@
 import Image from "next/image";
-import CtaBand from "@/components/home/CtaBand";
+import ClosingCta from "@/components/home/ClosingCta";
 import PageHero from "@/components/layout/PageHero";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
@@ -30,7 +30,7 @@ export default async function AboutPage({ params }) {
             <div className="relative aspect-[4/5] overflow-hidden bg-stone">
               <Image
                 src="/images/interior-living.jpg"
-                alt=""
+                alt={page.imageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
@@ -82,7 +82,7 @@ export default async function AboutPage({ params }) {
         </Container>
       </section>
 
-      <CtaBand locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} />
     </>
   );
 }

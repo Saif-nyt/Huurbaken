@@ -1,4 +1,4 @@
-import { Manrope, Playfair_Display } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 import { EnquiryDraftProvider } from "@/providers/EnquiryDraftProvider";
 
@@ -8,11 +8,17 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+// Editorial display face. Instrument Serif is a high-contrast, slightly
+// condensed serif — closer to an architectural journal than a luxury template.
+// It ships a single 400 weight plus italic, so the type scale is built around
+// optical size, line breaks and tracking rather than weight.
+const display = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-display",
   display: "swap",
-  weight: ["400", "500", "600"],
+  weight: "400",
+  style: ["normal", "italic"],
+  adjustFontFallback: false,
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -59,9 +65,12 @@ export default function RootLayout({ children }) {
     <html
       lang="de"
       data-scroll-behavior="smooth"
-      className={`${manrope.variable} ${playfair.variable}`}
+      className={`${manrope.variable} ${display.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-ivory text-ink">
+        <noscript>
+          <style>{`.rise{opacity:1 !important;transform:none !important}`}</style>
+        </noscript>
         <EnquiryDraftProvider>{children}</EnquiryDraftProvider>
       </body>
     </html>

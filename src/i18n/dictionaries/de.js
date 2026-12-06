@@ -79,15 +79,52 @@ const de = {
   },
 
   hero: {
-    eyebrow: "Direkter Immobilienankauf",
-    title: "Wir kaufen Immobilien. Direkt. Persönlich.",
-    text: "Sie besitzen eine Immobilie – vermietet, teilvermietet oder leerstehend? Übermitteln Sie uns die Objektdaten. Wir prüfen Ihre Angaben vertraulich und unverbindlich und melden uns persönlich bei Ihnen.",
+    eyebrow: "Direktankauf von Immobilien",
+    title: "Immobilien verkaufen. Mit Klarheit weiterdenken.",
+    titleLines: ["Immobilien verkaufen.", "Mit Klarheit weiterdenken."],
+    text: "Wir prüfen Ihre Immobilie persönlich und begleiten Sie durch einen transparenten, diskreten Verkaufsprozess.",
     primary: "Immobilie anbieten",
-    secondary: "So funktioniert es",
+    secondary: "Unser Ablauf",
     trust: ["Vertraulich", "Unverbindlich", "Persönlich"],
     caption: "Wohngebäude · Mehrfamilienhäuser · Renditeobjekte",
+    scroll: "Scrollen",
+    planLabel: "Fassade / Bestandsaufnahme",
     imageAlt:
       "Modernes Wohngebäude mit klarer Fassadengliederung und ruhiger Linienführung",
+  },
+
+  sections: {
+    introduction: "Einführung",
+    perspective: "Die Haltung",
+    journey: "Der Ablauf",
+    types: "Die Objekte",
+    why: "Warum Huurbaken",
+    dossier: "Das Dossier",
+    faq: "Fragen",
+    closing: "Ihr nächster Schritt",
+  },
+
+  frames: {
+    perspective: "Innenraum / Studie",
+    typesA: "Fassade / Mehrfamilienhaus",
+    typesB: "Straße / Bestand",
+    typesC: "Wohnung / Zeitgenössisch",
+    dossier: "Dossier / Vorschau",
+    meta: "Berlin / Wohnen",
+  },
+
+  dossier: {
+    label: "Das Dossier",
+    title: "Lernen wir Ihre Immobilie kennen.",
+    text: "Kein anonymes Kontaktformular, sondern ein strukturiertes Objekt-Dossier: Identität, Substanz, Erwartung, Fotografien und Kontakt – in sechs nachvollziehbaren Schritten.",
+    primary: "Dossier beginnen",
+    secondary: "Ablauf ansehen",
+    points: [
+      "Sechs geführte Schritte",
+      "Live-Vorschau als Dokument",
+      "Jederzeit zurück und bearbeiten",
+    ],
+    note: "Das Dossier ist unverbindlich. Es entsteht keine Verkaufspflicht.",
   },
 
   values: {
@@ -118,6 +155,10 @@ const de = {
     eyebrow: "Objektarten",
     title: "Diese Immobilien prüfen wir",
     text: "Wir betrachten vermietete und leerstehende Objekte gleichermaßen. Jede Anfrage wird individuell geprüft – ein Anspruch auf Ankauf besteht nicht.",
+    imageAlt:
+      "Fassade eines Mehrfamilienhauses mit regelmäßig angeordneten Balkonen",
+    imageAltSecondary:
+      "Sanierte Altbaufassade in Berlin mit regelmäßigen Fensterachsen",
     items: [
       { name: "Wohngebäude", text: "Mehrgeschossige Wohnhäuser im Bestand." },
       { name: "Mehrfamilienhäuser", text: "Objekte mit mehreren Wohneinheiten." },
@@ -168,7 +209,8 @@ const de = {
     ],
     quote:
       "Wir nehmen uns Zeit für das Objekt und für die Menschen, die es verkaufen möchten.",
-    imageAlt: "Wohnhaus mit Sicht auf die Fassade und ruhiger Umgebung",
+    imageAlt:
+      "Modernes Mehrfamilienhaus in städtischer Lage bei Abendlicht",
   },
 
   faqPreview: {
@@ -203,6 +245,8 @@ const de = {
       eyebrow: "Ablauf",
       title: "Vom ersten Formular bis zur Übergabe",
       text: "Ein direkter Ankauf ist kein anonymes Verfahren. Wir erklären Ihnen jeden Schritt und lassen Ihnen die Zeit, die Sie brauchen.",
+      imageAlt:
+        "Mehrfamilienhaus in ruhiger Wohnlage mit Sicht auf die Fassade",
     },
     detailTitle: "Was in jedem Schritt passiert",
     steps: [
@@ -240,6 +284,8 @@ const de = {
       title: "Ein Käufer, kein Marktplatz",
       text: "Huurbaken ist kein Portal und keine Maklervermittlung. Wir erwerben Objekte selbst und treten Eigentümern als direkter Käufer gegenüber.",
     },
+    imageAlt:
+      "Modernes Wohninterieur mit klarer Linienführung und viel Tageslicht",
     approach: {
       title: "Wie wir arbeiten",
       text: "Wir kaufen ausgewählte Immobilien in das eigene Bestandsportfolio. Im Mittelpunkt steht die Immobilie selbst: ihre Lage, ihr Zustand und ihre Perspektive. Deshalb prüfen wir jede Anfrage individuell statt nach starren Kriterien.",
@@ -345,36 +391,56 @@ const de = {
   sell: {
     hero: {
       eyebrow: "Immobilie anbieten",
-      title: "Übermitteln Sie Ihre Objektdaten",
-      text: "In wenigen Schritten erfassen wir, worum es bei Ihrer Immobilie geht. Die Angaben werden vertraulich behandelt und verpflichten Sie zu nichts.",
+      title: "Lernen wir Ihre Immobilie kennen",
+      text: "Das Dossier führt Sie in sechs Schritten durch die wichtigsten Angaben. Vertraulich, unverbindlich und jederzeit unterbrechbar.",
     },
     introText: "Pflichtfelder sind mit * gekennzeichnet. Angaben, die Sie nicht kennen, können Sie leer lassen.",
+    asideTitle: "Das Dossier",
+    typeHelp: {
+      apartment: "Einzelne Wohneinheit",
+      single_family: "Einfamilienhaus",
+      multi_family: "Mehrere Wohneinheiten",
+      mixed_use: "Wohnen und Gewerbe",
+    },
+    typeOther: "Weitere Objektart",
     asidePrivacy:
       "Ihre Angaben werden vertraulich behandelt und ausschließlich zur Prüfung Ihrer Anfrage verwendet.",
     steps: [
       {
         n: "01",
         title: "Objekt",
-        short: "Grunddaten",
+        short: "Identität",
         text: "Um welche Immobilie handelt es sich und wo liegt sie?",
       },
       {
         n: "02",
-        title: "Angaben zum Objekt",
-        short: "Details",
+        title: "Eigenschaften",
+        short: "Substanz",
         text: "Fläche, Zustand und Vermietung – soweit bekannt.",
       },
       {
         n: "03",
-        title: "Fotos",
+        title: "Verkauf",
+        short: "Erwartung",
+        text: "Preisvorstellung und Zeitrahmen – beides optional.",
+      },
+      {
+        n: "04",
+        title: "Fotografien",
         short: "Optional",
         text: "Fotos helfen uns, die Immobilie besser einzuschätzen – verpflichtend sind sie nicht.",
       },
       {
-        n: "04",
+        n: "05",
         title: "Kontakt",
         short: "Ihre Daten",
         text: "Wie können wir Sie am besten erreichen?",
+      },
+      {
+        n: "06",
+        title: "Prüfen",
+        short: "Dossier",
+        text: "Ihr Dossier im Überblick – bevor Sie es absenden.",
       },
     ],
     fields: {
@@ -382,6 +448,7 @@ const de = {
       address: "Straße und Hausnummer",
       postalCode: "Postleitzahl",
       city: "Ort",
+      federalState: "Bundesland",
       country: "Land",
       units: "Anzahl Wohneinheiten",
       livingArea: "Wohnfläche (ca. m²)",
@@ -389,6 +456,7 @@ const de = {
       constructionYear: "Baujahr (falls bekannt)",
       occupancy: "Nutzung",
       condition: "Zustand",
+      tenantInfo: "Mieterinformationen (optional)",
       timeframe: "Verkaufszeitpunkt",
       price: "Preisvorstellung (€, optional)",
       message: "Zusätzliche Informationen",
@@ -404,10 +472,12 @@ const de = {
       address: "z. B. Lindenstraße 12",
       postalCode: "z. B. 10115",
       city: "z. B. Berlin",
+      federalState: "Bitte wählen …",
       units: "z. B. 6",
       livingArea: "z. B. 420",
       plotArea: "z. B. 600",
       constructionYear: "z. B. 1968",
+      tenantInfo: "z. B. 4 Wohnungen vermietet, Mietverträge bestehen seit …",
       price: "z. B. 1.200.000",
       message:
         "Ergänzende Hinweise zu Zustand, Mietern oder Besonderheiten …",
@@ -425,8 +495,36 @@ const de = {
     privacyLink: "Datenschutzerklärung",
     privacyAfter:
       " gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung dieser Anfrage einverstanden. *",
-    submit: "Anfrage absenden",
-    submitting: "Anfrage wird gesendet …",
+    submit: "Dossier absenden",
+    submitting: "Dossier wird übermittelt …",
+    review: {
+      title: "Ihr Dossier im Überblick",
+      text: "Bitte prüfen Sie Ihre Angaben. Über „Bearbeiten“ gelangen Sie zurück – nichts geht verloren.",
+      edit: "Bearbeiten",
+      empty: "Noch nicht angegeben",
+      photosNone: "Keine Fotos hinzugefügt",
+      accepted: "Bestätigt",
+      disclaimer:
+        "Mit dem Absenden übermitteln Sie Ihre Angaben zur Prüfung. Es entsteht keine Verkaufspflicht und kein Anspruch auf ein Kaufangebot.",
+    },
+    panel: {
+      kicker: "Huurbaken / Property Dossier",
+      profile: "Property Profile",
+      subtitle: "Neue Objektübermittlung",
+      awaiting: "Angaben ausstehend",
+      live: "Live-Vorschau",
+      complete: "Vollständig",
+      helper:
+        "Die Vorschau aktualisiert sich mit jeder Eingabe. Über „Bearbeiten“ öffnen Sie einen Schritt erneut.",
+      location: "Standort",
+      type: "Objektart",
+      size: "Fläche",
+      occupancy: "Nutzung",
+      condition: "Zustand",
+      photos: "Fotografien",
+      owner: "Eigentümer",
+      units: "Einheiten",
+    },
     hintOccupancy: "Auch vermietete Objekte sind willkommen.",
     hintUnknown: "Nicht bekannt? Lassen Sie das Feld einfach leer.",
     upload: {

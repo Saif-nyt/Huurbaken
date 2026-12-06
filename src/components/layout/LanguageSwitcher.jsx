@@ -9,7 +9,13 @@ import { cn } from "@/lib/utils";
  * Swaps the first path segment while keeping the rest of the route intact.
  * Also stores the choice so a later visit to "/" lands in the same language.
  */
-export default function LanguageSwitcher({ locale, label, tone = "light", className }) {
+export default function LanguageSwitcher({
+  locale,
+  label,
+  tone = "light",
+  className,
+  onNavigate,
+}) {
   const pathname = usePathname() || `/${locale}`;
   const rest = pathname.split("/").slice(2).join("/");
 
@@ -41,6 +47,7 @@ export default function LanguageSwitcher({ locale, label, tone = "light", classN
             <Link
               href={`/${code}${rest ? `/${rest}` : ""}`}
               aria-current={active ? "true" : undefined}
+              onClick={onNavigate}
               className={cn(
                 "transition-colors",
                 tone === "light"

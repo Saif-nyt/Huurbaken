@@ -1,7 +1,7 @@
 import Accordion from "@/components/ui/Accordion";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
+import SectionIndex from "@/components/ui/SectionIndex";
 
 export default function FaqPreview({ locale, dict }) {
   const preview = dict.faqPreview;
@@ -11,8 +11,9 @@ export default function FaqPreview({ locale, dict }) {
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <SectionHeading
-              eyebrow={preview.eyebrow}
+            <SectionIndex
+              index="07"
+              label={dict.sections.faq}
               title={preview.title}
               text={preview.text}
             />

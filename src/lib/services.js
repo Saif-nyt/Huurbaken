@@ -1,4 +1,4 @@
-import { apiFetch, uploadFetch } from "./api";
+import { API_BASE, apiFetch, uploadFetch } from "./api";
 
 // Only real HTTP calls live here so UI components stay free of endpoint URLs.
 
@@ -57,5 +57,34 @@ export const admin = {
     return apiFetch(`/api/admin/inquiries/${id}${hard ? "?hard=true" : ""}`, {
       method: "DELETE",
     });
+  },
+  /**
+   * Downloads the enquiry CSV with the current filters applied. Uses a fetch
+   * with credentials (not a bare link) so the admin session is always sent.
+   */
+  async exportCsv(params = {}) {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(
+        ([, value]) => value !== undefined && value !== null && value !== "",
+      ),
+    ).toString();
+    const response = await fetch(
+      `${API_BASE}/api/admin/inquiries/export${query ? `?${query}` : ""}`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      throw new Error(`Export failed (${response.status})`);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `huurbaken-enquiries-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   },
 };

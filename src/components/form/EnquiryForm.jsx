@@ -16,6 +16,7 @@ import {
 import { inquiries } from "@/lib/services";
 import { cn } from "@/lib/utils";
 import { useEnquiryDraft } from "@/providers/EnquiryDraftProvider";
+import DossierPreview from "./DossierPreview";
 import EnquiryStepFields from "./EnquiryStepFields";
 
 let imageSeq = 0;
@@ -115,7 +116,20 @@ export default function EnquiryForm({ locale, dict }) {
     [],
   );
 
-  function goNext() {
+  function goToStep(index) {
+    if (status === "submitting") return;
+    setErrors({});
+    setServerError("");
+    setStep(Math.max(0, Math.min(index, ENQUIRY_STEP_COUNT - 1)));
+    scrollToTop();
+  }
+
+  function goNext(event) {
+    // The footer button switches from type="button" to type="submit" on the
+    // review step. React reuses the same DOM node, so prevent the click's
+    // default action before that swap happens — otherwise entering the review
+    // step would submit the form immediately.
+    event?.preventDefault();
     const stepErrors = validateStep(step, values, t.validation);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -206,8 +220,15 @@ export default function EnquiryForm({ locale, dict }) {
     return (
       <div
         ref={topRef}
-        className="scroll-mt-28 border border-forest/15 bg-white p-7 shadow-soft sm:p-10"
+        className="relative scroll-mt-28 border border-forest/15 bg-white p-7 shadow-soft sm:p-10"
       >
+        <span aria-hidden className="pointer-events-none absolute -inset-px">
+          <span className="absolute -left-1 -top-1 h-2.5 w-2.5 border-l border-t border-forest/40" />
+          <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-r border-t border-forest/40" />
+          <span className="absolute -bottom-1 -left-1 h-2.5 w-2.5 border-b border-l border-forest/40" />
+          <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 border-b border-r border-forest/40" />
+        </span>
+
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest text-ivory">
           <svg aria-hidden viewBox="0 0 24 24" fill="none" className="h-6 w-6">
             <path
@@ -220,7 +241,10 @@ export default function EnquiryForm({ locale, dict }) {
           </svg>
         </span>
 
-        <h2 className="display-2 mt-6 text-forest">{t.success.title}</h2>
+        <p className="spec mt-6 text-terracotta-deep">
+          {t.panel.kicker}
+        </p>
+        <h2 className="display-2 mt-3 text-forest">{t.success.title}</h2>
         <p className="lead mt-4 max-w-xl text-muted">{t.success.text}</p>
 
         {reference && (
@@ -258,133 +282,180 @@ export default function EnquiryForm({ locale, dict }) {
 
   return (
     <div ref={topRef} className="scroll-mt-28">
-      <div className="border border-forest/15 bg-white shadow-soft">
-        <div className="border-b border-forest/15 px-6 py-6 sm:px-8">
-          <ol className="flex gap-2 sm:gap-3">
-            {t.steps.map((entry, index) => (
-              <li key={entry.n} className="flex-1">
-                <div
-                  className={cn(
-                    "h-1 w-full transition-colors duration-300",
-                    index <= step ? "bg-terracotta" : "bg-forest/12",
-                  )}
-                />
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span
-                    className={cn(
-                      "font-serif text-sm",
-                      index === step ? "text-terracotta" : "text-muted/60",
-                    )}
-                  >
-                    {entry.n}
-                  </span>
-                  <span
-                    className={cn(
-                      "hidden text-[0.62rem] font-semibold uppercase tracking-[0.14em] sm:inline",
-                      index === step ? "text-forest" : "text-muted/60",
-                    )}
-                  >
-                    {entry.short}
-                  </span>
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-7">
+          <div className="border border-forest/15 bg-white shadow-soft">
+            <div className="border-b border-forest/15 px-6 py-6 sm:px-8">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="spec text-muted">{t.panel.kicker}</p>
+                <p className="spec text-terracotta-deep">
+                  {String(step + 1).padStart(2, "0")} /{" "}
+                  {String(ENQUIRY_STEP_COUNT).padStart(2, "0")}
+                </p>
+              </div>
+
+              <ol className="mt-5 flex gap-1.5 sm:gap-2">
+                {t.steps.map((entry, index) => (
+                  <li key={entry.n} className="flex-1">
+                    <button
+                      type="button"
+                      onClick={() => goToStep(index)}
+                      aria-current={index === step ? "step" : undefined}
+                      aria-label={`${entry.n} ${entry.title}`}
+                      className="group block w-full text-left"
+                    >
+                      <span
+                        className={cn(
+                          "block h-1 w-full transition-colors duration-300",
+                          index <= step ? "bg-terracotta" : "bg-forest/12",
+                          index < step && "group-hover:bg-terracotta-deep",
+                        )}
+                      />
+                      <span className="mt-3 flex items-baseline gap-2">
+                        <span
+                          className={cn(
+                            "font-serif text-sm",
+                            index === step
+                              ? "text-terracotta"
+                              : "text-muted",
+                          )}
+                        >
+                          {entry.n}
+                        </span>
+                        <span
+                          className={cn(
+                            "hidden text-[0.65rem] font-semibold uppercase tracking-[0.14em] sm:inline",
+                            index === step ? "text-forest" : "text-muted",
+                          )}
+                        >
+                          {entry.short}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="px-6 py-7 sm:px-8 sm:py-9">
+                <div key={step} className="step-in">
+                  <p className="label text-terracotta-deep">
+                    {dict.common.step} {step + 1} {dict.common.of}{" "}
+                    {ENQUIRY_STEP_COUNT}
+                  </p>
+                  <h2 className="mt-3 text-2xl text-forest sm:text-3xl">
+                    {t.steps[step].title}
+                  </h2>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+                    {t.steps[step].text}
+                  </p>
+
+                  <div className="mt-7">
+                    <EnquiryStepFields
+                      step={step}
+                      values={values}
+                      errors={errors}
+                      onChange={handleChange}
+                      dict={dict}
+                      locale={locale}
+                      images={images}
+                      imageError={imageError}
+                      onAddImages={addImages}
+                      onRemoveImage={removeImage}
+                      onEditStep={goToStep}
+                    />
+                  </div>
                 </div>
-              </li>
-            ))}
-          </ol>
+
+                {serverError && (
+                  <p
+                    role="alert"
+                    className="mt-6 border-l-2 border-red-600 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800"
+                  >
+                    {serverError}
+                  </p>
+                )}
+              </div>
+
+              {uploading && (
+                <div className="px-6 pb-5 sm:px-8">
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <span>{t.upload.uploading}</span>
+                    <span className="tabular-nums">{progress}%</span>
+                  </div>
+                  <div className="mt-2 h-1 w-full overflow-hidden bg-forest/10">
+                    <div
+                      className="h-full bg-terracotta transition-[width] duration-200"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col-reverse gap-3 border-t border-forest/15 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                <div>
+                  {step > 0 ? (
+                    <button
+                      type="button"
+                      onClick={goBack}
+                      disabled={status === "submitting"}
+                      className="text-sm font-medium text-forest transition-colors hover:text-terracotta-deep disabled:opacity-50"
+                    >
+                      ← {dict.common.previous}
+                    </button>
+                  ) : (
+                    <span className="text-xs text-muted">{t.introText}</span>
+                  )}
+                </div>
+
+                {!lastStep ? (
+                  <Button type="button" onClick={goNext}>
+                    {dict.common.next}
+                    <span
+                      aria-hidden
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    variant="accent"
+                    disabled={status === "submitting"}
+                  >
+                    {status === "submitting" && (
+                      <span
+                        aria-hidden
+                        className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                      />
+                    )}
+                    {uploading
+                      ? `${t.upload.uploading} ${progress}%`
+                      : status === "submitting"
+                        ? t.submitting
+                        : t.submit}
+                  </Button>
+                )}
+              </div>
+            </form>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="px-6 py-7 sm:px-8 sm:py-9">
-            <p className="label text-terracotta-deep">
-              {dict.common.step} {step + 1} {dict.common.of} {ENQUIRY_STEP_COUNT}
+        <aside className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <DossierPreview
+              values={values}
+              images={images}
+              dict={dict}
+              onEdit={goToStep}
+            />
+            <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">
+              {t.panel.helper}
             </p>
-            <h2 className="mt-3 text-2xl text-forest sm:text-3xl">
-              {t.steps[step].title}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {t.steps[step].text}
-            </p>
-
-            <div className="mt-7">
-              <EnquiryStepFields
-                step={step}
-                values={values}
-                errors={errors}
-                onChange={handleChange}
-                dict={dict}
-                locale={locale}
-                images={images}
-                imageError={imageError}
-                onAddImages={addImages}
-                onRemoveImage={removeImage}
-              />
-            </div>
-
-            {serverError && (
-              <p
-                role="alert"
-                className="mt-6 border-l-2 border-red-600 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800"
-              >
-                {serverError}
-              </p>
-            )}
           </div>
-
-          {uploading && (
-            <div className="px-6 pb-5 sm:px-8">
-              <div className="flex items-center justify-between text-xs text-muted">
-                <span>{t.upload.uploading}</span>
-                <span className="tabular-nums">{progress}%</span>
-              </div>
-              <div className="mt-2 h-1 w-full overflow-hidden bg-forest/10">
-                <div
-                  className="h-full bg-terracotta transition-[width] duration-200"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-col-reverse gap-3 border-t border-forest/15 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-            <div>
-              {step > 0 ? (
-                <button
-                  type="button"
-                  onClick={goBack}
-                  disabled={status === "submitting"}
-                  className="text-sm font-medium text-forest transition-colors hover:text-terracotta-deep disabled:opacity-50"
-                >
-                  ← {dict.common.previous}
-                </button>
-              ) : (
-                <span className="text-xs text-muted">{t.introText}</span>
-              )}
-            </div>
-
-            {!lastStep ? (
-              <Button type="button" onClick={goNext}>
-                {dict.common.next}
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                variant="accent"
-                disabled={status === "submitting"}
-              >
-                {status === "submitting" && (
-                  <span
-                    aria-hidden
-                    className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-                  />
-                )}
-                {uploading
-                  ? `${t.upload.uploading} ${progress}%`
-                  : status === "submitting"
-                    ? t.submitting
-                    : t.submit}
-              </Button>
-            )}
-          </div>
-        </form>
+        </aside>
       </div>
     </div>
   );

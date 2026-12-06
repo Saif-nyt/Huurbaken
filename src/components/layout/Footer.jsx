@@ -30,7 +30,7 @@ export default async function Footer({ locale, footer, nav }) {
     <footer className="mt-auto bg-forest text-ivory">
       <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:gap-10 lg:py-20">
         <div className="lg:col-span-5">
-          <Logo />
+          <Logo className="w-[176px] sm:w-[204px]" />
           <p className="mt-7 max-w-sm text-sm leading-relaxed text-ivory/70">
             {footer.description}
           </p>
