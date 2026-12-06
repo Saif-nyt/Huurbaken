@@ -1,10 +1,6 @@
-"use client";
-/* eslint-disable @next/next/no-img-element */
-
 import PropertyElevation from "@/components/home/PropertyElevation";
 import { formatCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { MAX_IMAGES } from "@/lib/enquiry";
 
 /**
  * Live Property Dossier.
@@ -16,7 +12,6 @@ import { MAX_IMAGES } from "@/lib/enquiry";
  */
 export default function DossierPreview({
   values,
-  images = [],
   dict,
   onEdit,
   locale = "de",
@@ -80,19 +75,12 @@ export default function DossierPreview({
       value: price,
       meta: values.timeframe ? o.timeframe[values.timeframe] : "",
     },
-    {
-      step: 3,
-      label: p.photos,
-      value: images.length > 0 ? `${images.length} / ${MAX_IMAGES}` : "",
-      optional: true,
-    },
-    { step: 4, label: p.owner, value: owner },
+    { step: 3, label: p.owner, value: owner },
   ];
 
-  const coreRows = rows.filter((row) => !row.optional);
-  const filled = coreRows.filter((row) => row.value).length;
-  const progress = Math.round((filled / coreRows.length) * 100);
-  const complete = filled === coreRows.length;
+  const filled = rows.filter((row) => row.value).length;
+  const progress = Math.round((filled / rows.length) * 100);
+  const complete = filled === rows.length;
 
   return (
     <div
@@ -155,7 +143,7 @@ export default function DossierPreview({
       <div className="border-b border-forest/10 px-5 py-3.5">
         <div className="flex items-baseline justify-between gap-4">
           <span className="spec text-muted">
-            {filled} / {coreRows.length}
+            {filled} / {rows.length}
           </span>
           <span
             className={cn(
@@ -180,14 +168,7 @@ export default function DossierPreview({
             key={row.label}
             className="flex items-start justify-between gap-4 py-3"
           >
-            <dt className="spec pt-0.5 text-muted">
-              {row.label}
-              {row.optional && (
-                <span className="ml-1.5 font-normal normal-case tracking-normal text-muted/50">
-                  ({dict.common.optional})
-                </span>
-              )}
-            </dt>
+            <dt className="spec pt-0.5 text-muted">{row.label}</dt>
             <dd className="text-right">
               {row.value ? (
                 <span className="text-sm text-forest">{row.value}</span>
@@ -212,25 +193,6 @@ export default function DossierPreview({
           </div>
         ))}
       </dl>
-
-      {images.length > 0 && (
-        <div className="border-t border-forest/10 px-5 py-3">
-          <div className="grid grid-cols-5 gap-1.5">
-            {images.map((image) => (
-              <div
-                key={image.id}
-                className="relative aspect-square overflow-hidden border border-forest/10 bg-stone-soft"
-              >
-                <img
-                  src={image.preview}
-                  alt={image.name}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="flex items-center justify-between border-t border-forest/15 px-5 py-3">
         <span className="spec text-muted">Dossier / {p.profile}</span>

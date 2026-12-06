@@ -9,11 +9,8 @@ import {
 } from "@/lib/constants";
 import {
   ENQUIRY_STEP_COUNT,
-  MAX_IMAGES,
-  MAX_TOTAL_IMAGE_BYTES,
   firstInvalidStep,
   getInitialValues,
-  imageFileError,
   toPayload,
   validateAll,
   validateStep,
@@ -25,9 +22,7 @@ import DossierConfirmation from "./DossierConfirmation";
 import DossierPreview from "./DossierPreview";
 import EnquiryStepFields from "./EnquiryStepFields";
 
-let imageSeq = 0;
-
-// A six-step dossier is long enough that an accidental refresh must not erase
+// A five-step dossier is long enough that an accidental refresh must not erase
 // everything. Only text values and the current step are stored (never files),
 // in sessionStorage so the draft disappears when the tab is closed.
 const DRAFT_STORAGE_KEY = "huurbaken:dossier-draft:v1";
@@ -48,12 +43,12 @@ const SERVER_FIELD_STEP = {
   timeframe: 2,
   price: 2,
   message: 2,
-  firstName: 4,
-  lastName: 4,
-  email: 4,
-  phone: 4,
-  contactMethod: 4,
-  privacy: 4,
+  firstName: 3,
+  lastName: 3,
+  email: 3,
+  phone: 3,
+  contactMethod: 3,
+  privacy: 3,
 };
 const SERVER_FIELD_ALIASES = {
   priceExpectation: "price",
@@ -96,11 +91,8 @@ export default function EnquiryForm({
   const [step, setStep] = useState(() =>
     incomingChangesType ? 0 : (draft?.step ?? 0),
   );
-  const [images, setImages] = useState(() => draft?.images ?? []);
-  const [imageError, setImageError] = useState("");
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const [progress, setProgress] = useState(0);
   const [serverError, setServerError] = useState("");
   const [reference, setReference] = useState("");
 
@@ -112,7 +104,7 @@ export default function EnquiryForm({
   // Keep the in-memory draft above the locale routes so a language switch keeps
   // it, and mirror the text portion to sessionStorage so a reload does too.
   useEffect(() => {
-    setDraft({ values, step, images });
+    setDraft({ values, step });
     if (!hydrated) return;
     try {
       window.sessionStorage.setItem(
@@ -122,7 +114,7 @@ export default function EnquiryForm({
     } catch {
       // Storage can be unavailable in private mode; the form still works.
     }
-  }, [values, step, images, setDraft, hydrated]);
+  }, [values, step, setDraft, hydrated]);
 
   // Restore once on mount. A provider draft is always newer than storage and
   // wins when the visitor switches language mid-flow.
@@ -150,12 +142,15 @@ export default function EnquiryForm({
           });
           const nextStep = Number(stored.step);
           if (Number.isInteger(nextStep)) {
-            // A new homepage selection starts at step one. Refreshing an
-            // existing dossier keeps the step the visitor had reached.
+            const migratedStep =
+              nextStep >= 5 ? nextStep - 1 : nextStep >= 3 ? 3 : nextStep;
             setStep(
               incomingPropertyType && restoredType !== incomingPropertyType
                 ? 0
-                : Math.min(Math.max(nextStep, 0), ENQUIRY_STEP_COUNT - 1),
+                : Math.min(
+                    Math.max(migratedStep, 0),
+                    ENQUIRY_STEP_COUNT - 1,
+                  ),
             );
           }
         }
@@ -223,61 +218,6 @@ export default function EnquiryForm({
     if (serverError) setServerError("");
   }
 
-  function addImages(fileList) {
-    setImageError("");
-    setImages((previous) => {
-      const next = [...previous];
-      let rejected = "";
-      let totalBytes = next.reduce((total, image) => total + image.size, 0);
-      for (const file of fileList) {
-        if (next.length >= MAX_IMAGES) {
-          rejected = t.upload.errors.count;
-          break;
-        }
-        const problem = imageFileError(file);
-        if (problem) {
-          rejected = t.upload.errors[problem] ?? t.upload.errors.generic;
-          continue;
-        }
-        if (totalBytes + file.size > MAX_TOTAL_IMAGE_BYTES) {
-          rejected = t.upload.errors.totalSize;
-          continue;
-        }
-        next.push({
-          id: `img-${(imageSeq += 1)}`,
-          file,
-          name: file.name,
-          size: file.size,
-          preview: URL.createObjectURL(file),
-        });
-        totalBytes += file.size;
-      }
-      if (rejected) setImageError(rejected);
-      return next;
-    });
-  }
-
-  function removeImage(id) {
-    setImageError("");
-    setImages((previous) => {
-      const target = previous.find((image) => image.id === id);
-      if (target) URL.revokeObjectURL(target.preview);
-      return previous.filter((image) => image.id !== id);
-    });
-  }
-
-  // Track live object URLs so they can be released on unmount.
-  const urlsRef = useRef(new Set());
-  useEffect(() => {
-    urlsRef.current = new Set(images.map((image) => image.preview));
-  }, [images]);
-  useEffect(
-    () => () => {
-      for (const url of urlsRef.current) URL.revokeObjectURL(url);
-    },
-    [],
-  );
-
   function goToStep(index) {
     if (status === "submitting") return;
     setErrors({});
@@ -327,19 +267,11 @@ export default function EnquiryForm({
 
     submittingRef.current = true;
     setStatus("submitting");
-    setProgress(0);
     setServerError("");
 
     try {
       const payload = toPayload(values, locale);
-      const response =
-        images.length > 0
-          ? await inquiries.createWithImages(
-              payload,
-              images.map((image) => image.file),
-              setProgress,
-            )
-          : await inquiries.create(payload);
+      const response = await inquiries.create(payload);
 
       const nextReference = response?.data?.reference ?? "";
       if (!nextReference) {
@@ -350,7 +282,6 @@ export default function EnquiryForm({
         return;
       }
 
-      for (const image of images) URL.revokeObjectURL(image.preview);
       setReference(nextReference);
       setStatus("success");
       setDraft(null);
@@ -374,39 +305,8 @@ export default function EnquiryForm({
         } else {
           setServerError(t.errors.invalid);
         }
-      } else if (
-        error instanceof ApiError &&
-        error.code === "TOTAL_UPLOAD_TOO_LARGE"
-      ) {
-        setStep(3);
-        setImageError(t.upload.errors.totalSize);
-      } else if (
-        error instanceof ApiError &&
-        (error.code === "FILE_TOO_LARGE" || error.status === 413)
-      ) {
-        setStep(3);
-        setImageError(t.upload.errors.size);
-      } else if (
-        error instanceof ApiError &&
-        error.code === "TOO_MANY_FILES"
-      ) {
-        setStep(3);
-        setImageError(t.upload.errors.count);
-      } else if (
-        error instanceof ApiError &&
-        error.code === "UNSUPPORTED_FILE_TYPE"
-      ) {
-        setStep(3);
-        setImageError(t.upload.errors.type);
       } else if (error instanceof ApiError && error.status === 422) {
         setServerError(t.errors.invalid);
-      } else if (
-        images.length > 0 &&
-        error instanceof ApiError &&
-        error.status >= 500
-      ) {
-        setStep(3);
-        setImageError(t.upload.errors.failed);
       } else {
         setServerError(t.errors.server);
       }
@@ -417,11 +317,8 @@ export default function EnquiryForm({
   }
 
   function resetForm() {
-    for (const image of images) URL.revokeObjectURL(image.preview);
     setValues(getInitialValues(locale));
     setStep(0);
-    setImages([]);
-    setImageError("");
     setErrors({});
     setServerError("");
     setReference("");
@@ -440,7 +337,6 @@ export default function EnquiryForm({
           dict={dict}
           reference={reference}
           values={values}
-          images={images}
           onReset={resetForm}
         />
       </div>
@@ -448,7 +344,6 @@ export default function EnquiryForm({
   }
 
   const lastStep = step === ENQUIRY_STEP_COUNT - 1;
-  const uploading = status === "submitting" && images.length > 0;
 
   return (
     <div ref={topRef} className="scroll-mt-24">
@@ -527,10 +422,6 @@ export default function EnquiryForm({
                       onChange={handleChange}
                       dict={dict}
                       locale={locale}
-                      images={images}
-                      imageError={imageError}
-                      onAddImages={addImages}
-                      onRemoveImage={removeImage}
                       onEditStep={goToStep}
                     />
                   </div>
@@ -545,21 +436,6 @@ export default function EnquiryForm({
                   </p>
                 )}
               </div>
-
-              {uploading && (
-                <div className="px-6 pb-5 sm:px-8" role="status" aria-live="polite">
-                  <div className="flex items-center justify-between text-xs text-muted">
-                    <span>{t.upload.uploading}</span>
-                    <span className="tabular-nums">{progress}%</span>
-                  </div>
-                  <div className="mt-2 h-1 w-full overflow-hidden bg-forest/10">
-                    <div
-                      className="h-full bg-terracotta transition-[width] duration-200"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-              )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-forest/15 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                 <div>
@@ -599,11 +475,7 @@ export default function EnquiryForm({
                         className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
                       />
                     )}
-                    {uploading
-                      ? `${t.upload.uploading} ${progress}%`
-                      : status === "submitting"
-                        ? t.submitting
-                        : t.submit}
+                    {status === "submitting" ? t.submitting : t.submit}
                   </Button>
                 )}
               </div>
@@ -615,7 +487,6 @@ export default function EnquiryForm({
           <div className="no-scrollbar lg:sticky lg:top-28 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:pr-1">
             <DossierPreview
               values={values}
-              images={images}
               dict={dict}
               locale={locale}
               onEdit={goToStep}
@@ -650,7 +521,6 @@ export default function EnquiryForm({
         <div className="border-t border-forest/10 p-3">
           <DossierPreview
             values={values}
-            images={images}
             dict={dict}
             locale={locale}
             onEdit={(index) => {

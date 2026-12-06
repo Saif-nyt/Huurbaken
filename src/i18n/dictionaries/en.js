@@ -271,11 +271,11 @@ const en = {
   dossier: {
     label: "The dossier",
     title: "Let's understand your property.",
-    text: "Not an anonymous contact form, but a structured property dossier: identity, substance, expectation, photographs and contact — across six legible steps.",
+    text: "Not an anonymous contact form, but a structured property dossier: property details, expectations and contact — across five clear steps.",
     primary: "Start the dossier",
     secondary: "See the process",
     points: [
-      "Six guided steps",
+      "Five guided steps",
       "A live document preview",
       "Go back and edit at any time",
     ],
@@ -329,7 +329,7 @@ const en = {
     title: "Reasons to sell directly",
     text: "A direct acquisition is not the right choice for every situation. In these cases, however, it can make a sale considerably simpler.",
     items: [
-      { title: "Discretion", text: "No publication of your address or property photos." },
+      { title: "Discretion", text: "Your address is never published." },
       { title: "Rented properties", text: "Existing tenancies are not a disqualifying factor." },
       { title: "One contact", text: "Clear communication instead of many parties." },
       { title: "Understandable process", text: "You always know which step comes next." },
@@ -350,7 +350,7 @@ const en = {
         title: "Property submission",
         text: "Share the basic details of your property.",
         detail:
-          "Type, address and what you know about the building. Photographs are welcome, but nothing is mandatory beyond the basics.",
+          "Type, address and what you know about the building. The details you have are enough to get started.",
       },
       {
         n: "02",
@@ -572,7 +572,7 @@ const en = {
     hero: {
       eyebrow: "Submit your property",
       title: "Let's understand your property",
-      text: "The dossier guides you through the key details in six steps. Confidential, non-binding and interruptible at any time.",
+      text: "The dossier guides you through the key details in five steps. Confidential, non-binding and interruptible at any time.",
     },
     introText: "Required fields are marked with *. Fields you do not know can be left empty.",
     asideTitle: "The dossier",
@@ -606,18 +606,12 @@ const en = {
       },
       {
         n: "04",
-        title: "Photographs",
-        short: "Optional",
-        text: "Photos help us assess the property — but they are not required.",
-      },
-      {
-        n: "05",
         title: "Contact",
         short: "Your details",
         text: "How can we best reach you?",
       },
       {
-        n: "06",
+        n: "05",
         title: "Review",
         short: "Dossier",
         text: "Your dossier at a glance — before you submit it.",
@@ -681,7 +675,6 @@ const en = {
       text: "Please check your details. Use “Edit” to go back — nothing is lost.",
       edit: "Edit",
       empty: "Not provided yet",
-      photosNone: "No photos added",
       accepted: "Confirmed",
       disclaimer:
         "By submitting you provide your details for review. No obligation to sell and no entitlement to an offer arises.",
@@ -702,7 +695,6 @@ const en = {
       occupancy: "Occupancy",
       condition: "Condition",
       expectation: "Expectation",
-      photos: "Photographs",
       owner: "Owner",
       units: "Units",
       overview: "Property overview",
@@ -711,28 +703,6 @@ const en = {
     },
     hintOccupancy: "Rented properties are welcome too.",
     hintUnknown: "Not sure? Simply leave the field empty.",
-    upload: {
-      label: "Property photos",
-      optional: "optional",
-      intro:
-        "Photos help our team understand the property. You can still submit your enquiry without any images.",
-      dropTitle: "Drag photos here",
-      dropHint: "or choose files from your device",
-      browse: "Browse files",
-      requirements:
-        "JPG, PNG or WebP · up to 4 MB each and total · maximum 5 images",
-      remove: "Remove image",
-      uploading: "Uploading photos",
-      errors: {
-        type: "Please choose JPG, PNG or WebP files only.",
-        size: "Each image must be 4 MB or smaller.",
-        totalSize: "All images together must be 4 MB or smaller.",
-        count: "You can upload up to 5 images.",
-        failed:
-          "The enquiry with its images could not be submitted. Please try again later.",
-        generic: "This file could not be added.",
-      },
-    },
     success: {
       received: "Property dossier / received",
       title: "Your dossier is in our hands.",
@@ -740,9 +710,6 @@ const en = {
       referenceLabel: "Dossier reference",
       referenceNote:
         "Please keep this reference for any follow-up. It confirms receipt of your enquiry, not a contract or a commitment to purchase.",
-      imagesNote:
-        "Your {count} uploaded photographs are attached to this dossier.",
-      imagesNoteOne: "Your uploaded photograph is attached to this dossier.",
       nextTitle: "What happens next",
       nextSteps: [
         "We review your dossier and the property information you supplied.",

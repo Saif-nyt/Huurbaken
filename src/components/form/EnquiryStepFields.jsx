@@ -3,7 +3,6 @@ import { DOSSIER_PROPERTY_CARDS, FEDERAL_STATES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import EnquiryReview from "./EnquiryReview";
 import { Field, Input, Select, Textarea } from "./Field";
-import ImageUpload from "./ImageUpload";
 
 function Options({ group, dict, placeholder, exclude = [] }) {
   return (
@@ -120,10 +119,6 @@ export default function EnquiryStepFields({
   onChange,
   dict,
   locale,
-  images,
-  imageError,
-  onAddImages,
-  onRemoveImage,
   onEditStep,
 }) {
   const labels = dict.sell.fields;
@@ -421,18 +416,6 @@ export default function EnquiryStepFields({
 
   if (step === 3) {
     return (
-      <ImageUpload
-        images={images}
-        onAdd={onAddImages}
-        onRemove={onRemoveImage}
-        error={imageError}
-        dict={dict}
-      />
-    );
-  }
-
-  if (step === 4) {
-    return (
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id="firstName"
@@ -573,12 +556,15 @@ export default function EnquiryStepFields({
     );
   }
 
-  return (
-    <EnquiryReview
-      values={values}
-      images={images}
-      dict={dict}
-      onEdit={onEditStep}
-    />
-  );
+  if (step === 4) {
+    return (
+      <EnquiryReview
+        values={values}
+        dict={dict}
+        onEdit={onEditStep}
+      />
+    );
+  }
+
+  return null;
 }

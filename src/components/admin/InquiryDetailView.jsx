@@ -1,12 +1,10 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import en from "@/i18n/dictionaries/en";
-import { API_BASE } from "@/lib/api";
 import { STATUSES, statusLabel } from "@/lib/constants";
 import { admin } from "@/lib/services";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -41,174 +39,6 @@ function actionErrorMessage(error, action) {
   return `Could not ${action}. Please try again.`;
 }
 
-function imageSrc(inquiryId, imageId) {
-  return `${API_BASE}/api/admin/inquiries/${inquiryId}/images/${imageId}`;
-}
-
-function Lightbox({
-  images,
-  index,
-  onClose,
-  onNavigate,
-  inquiryId,
-  failed,
-  onImageError,
-}) {
-  const dialogRef = useRef(null);
-  const closeRef = useRef(null);
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    const trigger = document.activeElement;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-
-    function onKey(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        onNavigate(index - 1);
-        return;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        onNavigate(index + 1);
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const focusables = Array.from(
-        dialogRef.current?.querySelectorAll(
-          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        ) ?? [],
-      ).filter((element) => element.getClientRects().length > 0);
-      if (focusables.length === 0) return;
-
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
-    };
-  }, [index, onClose, onNavigate]);
-
-  const image = images[index];
-  if (!image) return null;
-
-  return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Property photograph"
-      className="fixed inset-0 z-[60] flex flex-col bg-forest-deep/95 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div className="flex items-center justify-between px-4 py-4 text-ivory sm:px-6">
-        <p className="text-xs tracking-wide text-ivory/70">
-          {index + 1} / {images.length}
-        </p>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close preview"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:bg-ivory hover:text-forest"
-        >
-          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-            <path
-              d="M6 6l12 12M18 6 6 18"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div
-        className="relative flex flex-1 items-center justify-center overflow-hidden px-4 pb-4"
-        onClick={(event) => event.stopPropagation()}
-      >
-        {failed ? (
-          <p role="status" className="text-sm text-ivory/70">
-            This photograph is currently unavailable.
-          </p>
-        ) : (
-          <img
-            src={imageSrc(inquiryId, image.id)}
-            crossOrigin="use-credentials"
-            alt={image.originalName || "Property photograph"}
-            onError={() => onImageError(image.id)}
-            className="max-h-full max-w-full object-contain"
-          />
-        )}
-
-        {images.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => onNavigate(index - 1)}
-              disabled={index === 0}
-              aria-label="Previous image"
-              className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/25 bg-forest/60 text-ivory transition-colors hover:bg-ivory hover:text-forest disabled:opacity-30 sm:left-6"
-            >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                <path
-                  d="m15 5-7 7 7 7"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate(index + 1)}
-              disabled={index === images.length - 1}
-              aria-label="Next image"
-              className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/25 bg-forest/60 text-ivory transition-colors hover:bg-ivory hover:text-forest disabled:opacity-30 sm:right-6"
-            >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                <path
-                  d="m9 5 7 7-7 7"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className="px-4 pb-6 text-center sm:px-6">
-        <p className="text-xs text-ivory/55">
-          {image.originalName}
-          {image.size ? ` · ${Math.round(image.size / 1024)} KB` : ""}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default function InquiryDetailView() {
   const params = useParams();
   const router = useRouter();
@@ -226,9 +56,6 @@ export default function InquiryDetailView() {
   const [noteNotice, setNoteNotice] = useState("");
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmStatus, setConfirmStatus] = useState(false);
-  const [lightbox, setLightbox] = useState(null);
-  const [loaded, setLoaded] = useState({});
-  const [failedImages, setFailedImages] = useState({});
   const confirmDialogRef = useRef(null);
   const confirmTriggerRef = useRef(null);
   const statusDialogRef = useRef(null);
@@ -445,7 +272,6 @@ export default function InquiryDetailView() {
   }
 
   const inquiry = result.inquiry;
-  const images = inquiry.images ?? [];
   const typeLabel = (group, value) => en.options[group]?.[value] ?? value;
   const history = [...(inquiry.statusHistory ?? [])].sort(
     (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
@@ -481,101 +307,12 @@ export default function InquiryDetailView() {
             Submitted {formatDateTime(inquiry.createdAt, "en")} · Last updated{" "}
             {formatDateTime(lastUpdated, "en")}
             {inquiry.language ? ` · ${inquiry.language.toUpperCase()}` : ""}
-            {images.length > 0
-              ? ` · ${images.length} photo${images.length === 1 ? "" : "s"}`
-              : ""}
           </p>
         </div>
       </div>
 
-      {/* 1. Property photographs */}
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-lg text-forest">Property Images</h2>
-          {images.length > 0 && (
-            <span className="text-xs text-muted">{images.length} image(s)</span>
-          )}
-        </div>
-
-        {images.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center justify-center border border-dashed border-forest/20 bg-white px-6 py-12 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-stone text-muted">
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                <path
-                  d="M4 16l4.5-4.5a1 1 0 0 1 1.4 0L14 15m-2-2 1.6-1.6a1 1 0 0 1 1.4 0L20 16M4 6h16v12H4V6Z"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <p className="mt-3 text-sm text-muted">
-              No photographs were uploaded with this enquiry.
-            </p>
-          </div>
-        ) : (
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {images.map((image, index) => (
-              <li key={image.id}>
-                <button
-                  type="button"
-                  onClick={() => setLightbox(index)}
-                  disabled={Boolean(failedImages[image.id])}
-                  aria-label={`View photograph ${index + 1} of ${images.length}`}
-                  className="group relative block aspect-[4/3] w-full overflow-hidden border border-forest/10 bg-stone disabled:cursor-default"
-                >
-                  {!loaded[image.id] && !failedImages[image.id] && (
-                    <span className="absolute inset-0 animate-pulse bg-stone" />
-                  )}
-                  {failedImages[image.id] ? (
-                    <span className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted">
-                      Photograph unavailable
-                    </span>
-                  ) : (
-                    <>
-                      <img
-                        src={imageSrc(inquiry.id, image.id)}
-                        crossOrigin="use-credentials"
-                        alt={image.originalName || "Property photograph"}
-                        loading="lazy"
-                        onLoad={() =>
-                          setLoaded((previous) => ({
-                            ...previous,
-                            [image.id]: true,
-                          }))
-                        }
-                        onError={() =>
-                          setFailedImages((previous) => ({
-                            ...previous,
-                            [image.id]: true,
-                          }))
-                        }
-                        className="h-full w-full object-contain"
-                      />
-                      <span className="pointer-events-none absolute inset-0 bg-forest/0 transition-colors group-hover:bg-forest/10" />
-                      <span className="pointer-events-none absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-forest/70 text-ivory opacity-0 transition-opacity group-hover:opacity-100">
-                        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                          <path
-                            d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       <div className="mt-10 grid gap-10 lg:grid-cols-3">
-        {/* 2–7. Property + seller detail */}
+        {/* Property and owner details */}
         <section className="lg:col-span-2">
           <h2 className="text-lg text-forest">Property Details</h2>
           <dl className="mt-2">
@@ -911,25 +648,6 @@ export default function InquiryDetailView() {
         </div>
       )}
 
-      {lightbox !== null && (
-        <Lightbox
-          images={images}
-          index={lightbox}
-          inquiryId={inquiry.id}
-          failed={Boolean(failedImages[images[lightbox]?.id])}
-          onImageError={(imageId) =>
-            setFailedImages((previous) => ({ ...previous, [imageId]: true }))
-          }
-          onClose={() => setLightbox(null)}
-          onNavigate={(next) =>
-            setLightbox((current) => {
-              if (next < 0 || next > images.length - 1) return current;
-              return next;
-            })
-          }
-        />
-      )}
-
       {confirmAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest/60 px-4">
           <div
@@ -944,8 +662,7 @@ export default function InquiryDetailView() {
               Delete this enquiry?
             </h3>
             <p id="admin-confirm-desc" className="mt-2 text-sm text-muted">
-              This permanently removes the enquiry and its photographs and
-              cannot be undone.
+              This permanently removes the enquiry and cannot be undone.
             </p>
             <div className="mt-6 flex gap-3">
               <button

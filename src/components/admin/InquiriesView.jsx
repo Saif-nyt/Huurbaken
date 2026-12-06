@@ -323,7 +323,6 @@ export default function InquiriesView() {
                   <th className="px-4 py-3 font-semibold">Location</th>
                   <th className="px-4 py-3 font-semibold">Owner</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold">Photos</th>
                   <th className="px-4 py-3 font-semibold">Submitted</th>
                 </tr>
               </thead>
@@ -376,9 +375,6 @@ export default function InquiriesView() {
                         </select>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right text-muted tabular-nums">
-                      {item.imageCount ?? 0}
-                    </td>
                     <td className="px-4 py-3 text-muted">
                       {formatDate(item.createdAt, "en")}
                     </td>
@@ -415,11 +411,6 @@ export default function InquiriesView() {
                   {item.firstName} {item.lastName} ·{" "}
                   {formatDate(item.createdAt, "en")}
                 </p>
-                {item.imageCount > 0 && (
-                  <p className="mt-1 text-xs text-terracotta-deep">
-                    {item.imageCount} photo{item.imageCount === 1 ? "" : "s"}
-                  </p>
-                )}
                 <p className="mt-2 text-xs text-forest/60">Open enquiry →</p>
               </li>
             ))}

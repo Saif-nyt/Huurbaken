@@ -6,28 +6,8 @@ import {
   isValidPostalCode,
 } from "./utils";
 
-// Steps: 0 Identity · 1 Characteristics · 2 Sale · 3 Photographs · 4 Contact · 5 Review
-export const ENQUIRY_STEP_COUNT = 6;
-
-export const MAX_IMAGES = 5;
-export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-export const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
-export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const ACCEPTED_IMAGE_EXTENSIONS = ".jpg,.jpeg,.png,.webp";
-
-/**
- * Best-effort client check before a file is queued. The backend re-checks the
- * real content, so this only exists to give fast, friendly feedback.
- * Returns "type", "size" or null.
- */
-export function imageFileError(file) {
-  const name = (file.name || "").toLowerCase();
-  const byExtension = /\.(jpe?g|png|webp)$/.test(name);
-  const byType = ACCEPTED_IMAGE_TYPES.includes(file.type);
-  if (!byType && !byExtension) return "type";
-  if (file.size > MAX_IMAGE_BYTES) return "size";
-  return null;
-}
+// Steps: 0 Identity · 1 Characteristics · 2 Sale · 3 Contact · 4 Review
+export const ENQUIRY_STEP_COUNT = 5;
 
 export function getInitialValues(locale) {
   return {
@@ -127,9 +107,9 @@ export function validateStep(step, values, messages) {
     }
   }
 
-  // Step 3 (photographs) and step 5 (review) have no blocking fields.
+  // Step 4 (review) has no blocking fields.
 
-  if (step === 4) {
+  if (step === 3) {
     if (!values.firstName.trim()) errors.firstName = messages.required;
     else if (values.firstName.trim().length > 80)
       errors.firstName = messages.tooLong;
@@ -151,7 +131,7 @@ export function validateStep(step, values, messages) {
 }
 
 export function validateAll(values, messages) {
-  return [0, 1, 2, 3, 4, 5].reduce(
+  return [0, 1, 2, 3, 4].reduce(
     (all, step) => ({ ...all, ...validateStep(step, values, messages) }),
     {},
   );
@@ -159,7 +139,7 @@ export function validateAll(values, messages) {
 
 /** Returns the first step that still has errors, or null when valid. */
 export function firstInvalidStep(values, messages) {
-  const step = [0, 1, 2, 3, 4, 5].find(
+  const step = [0, 1, 2, 3, 4].find(
     (index) => Object.keys(validateStep(index, values, messages)).length > 0,
   );
   return step ?? null;

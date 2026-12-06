@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * Swaps the first path segment while keeping the rest of the route intact.
  * This is a client-side transition: the draft provider sits above the locale
- * segment, so typed values and selected photographs survive the switch without
+ * segment, so typed values survive the switch without
  * a document reload. The server-rendered shell is replaced cleanly by the
  * App Router, leaving no duplicate landmarks or IDs behind.
  */

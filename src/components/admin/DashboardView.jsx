@@ -151,15 +151,22 @@ export default function DashboardView() {
                     {result.data.recent.map((item) => (
                       <tr
                         key={item.id}
-                        className="border-t border-forest/10 transition-colors hover:bg-alabaster"
+                        className="group relative cursor-pointer border-t border-forest/10 transition-colors hover:bg-alabaster focus-within:bg-alabaster/70"
                       >
                         <td className="px-4 py-3 font-mono text-xs">
                           <Link
                             href={`/admin/inquiries/${item.id}`}
-                            className="text-forest hover:text-terracotta-deep"
+                            className="absolute inset-0 z-0 rounded-[1px] text-forest underline decoration-forest/25 underline-offset-4 hover:text-terracotta-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-terracotta"
+                            aria-label={`Open enquiry ${item.reference} for ${item.firstName} ${item.lastName}`}
+                          >
+                            <span className="sr-only">Open details: </span>
+                          </Link>
+                          <span
+                            aria-hidden="true"
+                            className="underline decoration-forest/25 underline-offset-4"
                           >
                             {item.reference}
-                          </Link>
+                          </span>
                         </td>
                         <td className="px-4 py-3 text-forest">
                           {item.firstName} {item.lastName}
@@ -180,14 +187,24 @@ export default function DashboardView() {
 
                 <ul className="divide-y divide-forest/10 sm:hidden">
                   {result.data.recent.map((item) => (
-                    <li key={item.id} className="p-4">
+                    <li
+                      key={item.id}
+                      className="relative cursor-pointer p-4 transition-colors hover:bg-alabaster focus-within:bg-alabaster/70"
+                    >
+                      <Link
+                        href={`/admin/inquiries/${item.id}`}
+                        className="absolute inset-0 rounded-[1px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-terracotta"
+                        aria-label={`Open enquiry ${item.reference} for ${item.firstName} ${item.lastName}`}
+                      >
+                        <span className="sr-only">Open details: {item.reference}</span>
+                      </Link>
                       <div className="flex items-center justify-between gap-3">
-                        <Link
-                          href={`/admin/inquiries/${item.id}`}
-                          className="font-mono text-xs text-forest"
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-xs text-forest underline decoration-forest/25 underline-offset-4"
                         >
                           {item.reference}
-                        </Link>
+                        </span>
                         <StatusBadge status={item.status} />
                       </div>
                       <p className="mt-2 text-sm text-forest">

@@ -17,7 +17,6 @@ export default function DossierConfirmation({
   dict,
   reference,
   values,
-  images = [],
   onReset,
 }) {
   const success = dict.sell.success;
@@ -27,10 +26,6 @@ export default function DossierConfirmation({
     [values.postalCode, values.city].filter(Boolean).join(" ") ||
     values.address ||
     "";
-  const photoNote = (
-    images.length === 1 ? success.imagesNoteOne : success.imagesNote
-  ).replace("{count}", String(images.length));
-
   return (
     <section
       data-header-tone="dark"
@@ -84,7 +79,7 @@ export default function DossierConfirmation({
                 </span>
               </div>
 
-              <dl className="grid grid-cols-2 divide-x divide-forest/10 sm:grid-cols-4">
+              <dl className="grid grid-cols-2 divide-x divide-forest/10 sm:grid-cols-3">
                 <div className="px-5 py-4 sm:px-6">
                   <dt className="spec text-muted">{dict.sell.panel.type}</dt>
                   <dd className="mt-1.5 text-sm text-forest">
@@ -98,12 +93,6 @@ export default function DossierConfirmation({
                   </dd>
                 </div>
                 <div className="border-t border-forest/10 px-5 py-4 sm:border-t-0 sm:px-6">
-                  <dt className="spec text-muted">{dict.sell.panel.photos}</dt>
-                  <dd className="mt-1.5 text-sm text-forest">
-                    {images.length > 0 ? images.length : "—"}
-                  </dd>
-                </div>
-                <div className="border-t border-forest/10 px-5 py-4 sm:border-t-0 sm:px-6">
                   <dt className="spec text-muted">{dict.sell.panel.size}</dt>
                   <dd className="mt-1.5 text-sm text-forest">
                     {values.livingArea ? `${values.livingArea} m²` : "—"}
@@ -114,7 +103,6 @@ export default function DossierConfirmation({
 
             <p className="mt-3 max-w-xl text-xs leading-relaxed text-muted">
               {success.referenceNote}
-              {images.length > 0 ? ` ${photoNote}` : ""}
             </p>
 
             <div

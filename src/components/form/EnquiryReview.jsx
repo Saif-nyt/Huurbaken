@@ -1,6 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
-
-import { MAX_IMAGES } from "@/lib/enquiry";
 import { cn } from "@/lib/utils";
 
 function Row({ label, value, full, empty }) {
@@ -46,7 +43,7 @@ function ReviewSection({ title, step, edit, onEdit, children }) {
  * Final review step. It repeats the dossier as a document, with a precise edit
  * action per section so the seller never loses their place or their input.
  */
-export default function EnquiryReview({ values, images, dict, onEdit }) {
+export default function EnquiryReview({ values, dict, onEdit }) {
   const t = dict.sell;
   const labels = t.fields;
   const options = dict.options;
@@ -159,38 +156,6 @@ export default function EnquiryReview({ values, images, dict, onEdit }) {
       <ReviewSection
         title={t.steps[3].title}
         step={3}
-        edit={t.review.edit}
-        onEdit={onEdit}
-      >
-        <div className="border-t border-forest/10 py-2.5 sm:col-span-2">
-          <dt className="spec text-muted">{t.upload.label}</dt>
-          <dd className="mt-1 text-sm text-forest">
-            {images.length > 0
-              ? `${images.length} / ${MAX_IMAGES}`
-              : t.review.photosNone}
-          </dd>
-          {images.length > 0 && (
-            <div className="mt-3 grid grid-cols-5 gap-1.5">
-              {images.map((image) => (
-                <div
-                  key={image.id}
-                  className="relative aspect-square overflow-hidden border border-forest/10 bg-stone"
-                >
-                  <img
-                    src={image.preview}
-                    alt={image.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </ReviewSection>
-
-      <ReviewSection
-        title={t.steps[4].title}
-        step={4}
         edit={t.review.edit}
         onEdit={onEdit}
       >

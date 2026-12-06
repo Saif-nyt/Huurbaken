@@ -272,11 +272,11 @@ const de = {
   dossier: {
     label: "Das Dossier",
     title: "Lernen wir Ihre Immobilie kennen.",
-    text: "Kein anonymes Kontaktformular, sondern ein strukturiertes Objekt-Dossier: Identität, Substanz, Erwartung, Fotografien und Kontakt – in sechs nachvollziehbaren Schritten.",
+    text: "Kein anonymes Kontaktformular, sondern ein strukturiertes Objekt-Dossier: Angaben zur Immobilie, Erwartungen und Kontakt – in fünf klaren Schritten.",
     primary: "Dossier beginnen",
     secondary: "Ablauf ansehen",
     points: [
-      "Sechs geführte Schritte",
+      "Fünf geführte Schritte",
       "Live-Vorschau als Dokument",
       "Jederzeit zurück und bearbeiten",
     ],
@@ -330,7 +330,7 @@ const de = {
     title: "Gründe für einen direkten Verkauf",
     text: "Ein direkter Ankauf ist nicht für jede Situation die richtige Wahl. In diesen Fällen kann er den Verkauf jedoch deutlich vereinfachen.",
     items: [
-      { title: "Diskretion", text: "Keine Veröffentlichung Ihrer Adresse oder Objektfotos." },
+      { title: "Diskretion", text: "Ihre Adresse wird niemals veröffentlicht." },
       { title: "Vermietete Objekte", text: "Bestehende Mietverhältnisse sind kein Ausschlusskriterium." },
       { title: "Ein Ansprechpartner", text: "Klare Kommunikation statt vieler Beteiligter." },
       { title: "Nachvollziehbarer Ablauf", text: "Sie wissen jederzeit, welcher Schritt als Nächstes folgt." },
@@ -351,7 +351,7 @@ const de = {
         title: "Immobilie übermitteln",
         text: "Teilen Sie die grundlegenden Angaben zu Ihrer Immobilie.",
         detail:
-          "Objektart, Adresse und alles, was Sie über das Gebäude wissen. Fotos sind willkommen, aber über die Basisdaten hinaus ist nichts verpflichtend.",
+          "Objektart, Adresse und alles, was Sie über das Gebäude wissen. Ihre verfügbaren Angaben reichen für den Anfang.",
       },
       {
         n: "02",
@@ -573,7 +573,7 @@ const de = {
     hero: {
       eyebrow: "Immobilie anbieten",
       title: "Lernen wir Ihre Immobilie kennen",
-      text: "Das Dossier führt Sie in sechs Schritten durch die wichtigsten Angaben. Vertraulich, unverbindlich und jederzeit unterbrechbar.",
+      text: "Das Dossier führt Sie in fünf Schritten durch die wichtigsten Angaben. Vertraulich, unverbindlich und jederzeit unterbrechbar.",
     },
     introText: "Pflichtfelder sind mit * gekennzeichnet. Angaben, die Sie nicht kennen, können Sie leer lassen.",
     asideTitle: "Das Dossier",
@@ -607,18 +607,12 @@ const de = {
       },
       {
         n: "04",
-        title: "Fotografien",
-        short: "Optional",
-        text: "Fotos helfen uns, die Immobilie besser einzuschätzen – verpflichtend sind sie nicht.",
-      },
-      {
-        n: "05",
         title: "Kontakt",
         short: "Ihre Daten",
         text: "Wie können wir Sie am besten erreichen?",
       },
       {
-        n: "06",
+        n: "05",
         title: "Prüfen",
         short: "Dossier",
         text: "Ihr Dossier im Überblick – bevor Sie es absenden.",
@@ -683,7 +677,6 @@ const de = {
       text: "Bitte prüfen Sie Ihre Angaben. Über „Bearbeiten“ gelangen Sie zurück – nichts geht verloren.",
       edit: "Bearbeiten",
       empty: "Noch nicht angegeben",
-      photosNone: "Keine Fotos hinzugefügt",
       accepted: "Bestätigt",
       disclaimer:
         "Mit dem Absenden übermitteln Sie Ihre Angaben zur Prüfung. Es entsteht keine Verkaufspflicht und kein Anspruch auf ein Kaufangebot.",
@@ -704,7 +697,6 @@ const de = {
       occupancy: "Nutzung",
       condition: "Zustand",
       expectation: "Preisvorstellung",
-      photos: "Fotografien",
       owner: "Eigentümer",
       units: "Einheiten",
       overview: "Objektübersicht",
@@ -713,28 +705,6 @@ const de = {
     },
     hintOccupancy: "Auch vermietete Objekte sind willkommen.",
     hintUnknown: "Nicht bekannt? Lassen Sie das Feld einfach leer.",
-    upload: {
-      label: "Objektfotos",
-      optional: "optional",
-      intro:
-        "Fotos helfen unserem Team, die Immobilie besser zu verstehen. Sie können Ihre Anfrage aber auch ohne Bilder absenden.",
-      dropTitle: "Fotos hierher ziehen",
-      dropHint: "oder Dateien vom Gerät auswählen",
-      browse: "Dateien auswählen",
-      requirements:
-        "JPG, PNG oder WebP · maximal 4 MB pro Bild und insgesamt · bis zu 5 Bilder",
-      remove: "Bild entfernen",
-      uploading: "Fotos werden hochgeladen",
-      errors: {
-        type: "Bitte wählen Sie ausschließlich JPG-, PNG- oder WebP-Dateien.",
-        size: "Jedes Bild darf höchstens 4 MB groß sein.",
-        totalSize: "Alle Bilder zusammen dürfen höchstens 4 MB groß sein.",
-        count: "Sie können bis zu 5 Bilder hochladen.",
-        failed:
-          "Die Anfrage mit Bildern konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
-        generic: "Diese Datei konnte nicht hinzugefügt werden.",
-      },
-    },
     success: {
       received: "Objekt-Dossier / eingegangen",
       title: "Ihr Dossier liegt bei uns.",
@@ -742,10 +712,6 @@ const de = {
       referenceLabel: "Dossier-Referenz",
       referenceNote:
         "Bitte bewahren Sie diese Referenz für Rückfragen auf. Sie bestätigt den Eingang Ihrer Anfrage, nicht einen Vertrag oder eine Kaufzusage.",
-      imagesNote:
-        "Ihre {count} hochgeladenen Fotos sind diesem Dossier zugeordnet.",
-      imagesNoteOne:
-        "Ihr hochgeladenes Foto ist diesem Dossier zugeordnet.",
       nextTitle: "Wie es weitergeht",
       nextSteps: [
         "Wir prüfen Ihr Dossier und die übermittelten Objektinformationen.",
