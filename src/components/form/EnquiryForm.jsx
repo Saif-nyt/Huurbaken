@@ -10,6 +10,7 @@ import {
 import {
   ENQUIRY_STEP_COUNT,
   MAX_IMAGES,
+  MAX_TOTAL_IMAGE_BYTES,
   firstInvalidStep,
   getInitialValues,
   imageFileError,
@@ -227,6 +228,7 @@ export default function EnquiryForm({
     setImages((previous) => {
       const next = [...previous];
       let rejected = "";
+      let totalBytes = next.reduce((total, image) => total + image.size, 0);
       for (const file of fileList) {
         if (next.length >= MAX_IMAGES) {
           rejected = t.upload.errors.count;
@@ -237,6 +239,10 @@ export default function EnquiryForm({
           rejected = t.upload.errors[problem] ?? t.upload.errors.generic;
           continue;
         }
+        if (totalBytes + file.size > MAX_TOTAL_IMAGE_BYTES) {
+          rejected = t.upload.errors.totalSize;
+          continue;
+        }
         next.push({
           id: `img-${(imageSeq += 1)}`,
           file,
@@ -244,6 +250,7 @@ export default function EnquiryForm({
           size: file.size,
           preview: URL.createObjectURL(file),
         });
+        totalBytes += file.size;
       }
       if (rejected) setImageError(rejected);
       return next;
@@ -369,6 +376,12 @@ export default function EnquiryForm({
         }
       } else if (
         error instanceof ApiError &&
+        error.code === "TOTAL_UPLOAD_TOO_LARGE"
+      ) {
+        setStep(3);
+        setImageError(t.upload.errors.totalSize);
+      } else if (
+        error instanceof ApiError &&
         (error.code === "FILE_TOO_LARGE" || error.status === 413)
       ) {
         setStep(3);
@@ -387,6 +400,13 @@ export default function EnquiryForm({
         setImageError(t.upload.errors.type);
       } else if (error instanceof ApiError && error.status === 422) {
         setServerError(t.errors.invalid);
+      } else if (
+        images.length > 0 &&
+        error instanceof ApiError &&
+        error.status >= 500
+      ) {
+        setStep(3);
+        setImageError(t.upload.errors.failed);
       } else {
         setServerError(t.errors.server);
       }

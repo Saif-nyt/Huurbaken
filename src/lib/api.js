@@ -1,8 +1,15 @@
 // Single place that knows how to reach the backend API.
 // NEXT_PUBLIC_API_URL must point at the Express server origin.
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
-).replace(/\/$/, "");
+const configuredApiBase = process.env.NEXT_PUBLIC_API_URL?.trim();
+
+if (process.env.NODE_ENV === "production" && !configuredApiBase) {
+  throw new Error("NEXT_PUBLIC_API_URL must be set for production builds.");
+}
+
+export const API_BASE = (configuredApiBase || "http://localhost:4000").replace(
+  /\/$/,
+  "",
+);
 
 export class ApiError extends Error {
   constructor(message, status, details, code = null) {

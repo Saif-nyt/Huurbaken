@@ -719,13 +719,17 @@ const en = {
       dropTitle: "Drag photos here",
       dropHint: "or choose files from your device",
       browse: "Browse files",
-      requirements: "JPG, PNG or WebP · up to 10 MB each · maximum 5 images",
+      requirements:
+        "JPG, PNG or WebP · up to 4 MB each and total · maximum 5 images",
       remove: "Remove image",
       uploading: "Uploading photos",
       errors: {
         type: "Please choose JPG, PNG or WebP files only.",
-        size: "Each image must be 10 MB or smaller.",
+        size: "Each image must be 4 MB or smaller.",
+        totalSize: "All images together must be 4 MB or smaller.",
         count: "You can upload up to 5 images.",
+        failed:
+          "The enquiry with its images could not be submitted. Please try again later.",
         generic: "This file could not be added.",
       },
     },

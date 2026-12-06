@@ -40,6 +40,11 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000  # canonical origin for metadata
 ```
 
 If `NEXT_PUBLIC_API_URL` is omitted it falls back to `http://localhost:4000`.
+For the Vercel frontend project, set `NEXT_PUBLIC_API_URL` to the deployed
+backend origin before building (for example,
+`https://huurbaken-backend.vercel.app`). `NEXT_PUBLIC_*` values are embedded at
+build time, so redeploy after changing them. The API client refuses to fall
+back to localhost in production when the API URL is missing.
 
 ## Routes
 
@@ -93,10 +98,11 @@ components.
 ## Property photographs
 
 The enquiry form includes an optional photograph step (after property details,
-before contact) where owners can attach up to 5 images (JPG/PNG/WebP, max 10 MB
-each). Files are validated in the browser for quick feedback, then submitted as
-`multipart/form-data` with real upload progress (`src/lib/api.js#uploadFetch`).
-The backend independently verifies the file contents and stores them privately.
+before contact) where owners can attach up to 5 images (JPG/PNG/WebP, max 4 MB
+each and in total). Files are validated in the browser for quick feedback, then
+submitted as `multipart/form-data` with real upload progress
+(`src/lib/api.js#uploadFetch`). The backend independently verifies the file
+contents and stores them privately.
 
 Administrators see the photographs in the enquiry detail gallery and lightbox.
 Images are fetched from the authenticated endpoint

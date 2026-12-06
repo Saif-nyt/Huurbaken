@@ -722,13 +722,16 @@ const de = {
       dropHint: "oder Dateien vom Gerät auswählen",
       browse: "Dateien auswählen",
       requirements:
-        "JPG, PNG oder WebP · maximal 10 MB pro Bild · bis zu 5 Bilder",
+        "JPG, PNG oder WebP · maximal 4 MB pro Bild und insgesamt · bis zu 5 Bilder",
       remove: "Bild entfernen",
       uploading: "Fotos werden hochgeladen",
       errors: {
         type: "Bitte wählen Sie ausschließlich JPG-, PNG- oder WebP-Dateien.",
-        size: "Jedes Bild darf höchstens 10 MB groß sein.",
+        size: "Jedes Bild darf höchstens 4 MB groß sein.",
+        totalSize: "Alle Bilder zusammen dürfen höchstens 4 MB groß sein.",
         count: "Sie können bis zu 5 Bilder hochladen.",
+        failed:
+          "Die Anfrage mit Bildern konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
         generic: "Diese Datei konnte nicht hinzugefügt werden.",
       },
     },
