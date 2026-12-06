@@ -56,7 +56,11 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" className={`${manrope.variable} ${playfair.variable}`}>
+    <html
+      lang="de"
+      data-scroll-behavior="smooth"
+      className={`${manrope.variable} ${playfair.variable}`}
+    >
       <body className="flex min-h-dvh flex-col bg-ivory text-ink">
         <EnquiryDraftProvider>{children}</EnquiryDraftProvider>
       </body>

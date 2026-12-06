@@ -26,7 +26,15 @@ export default function AuthGuard({ children }) {
     );
   }
 
-  if (!data?.user) return null;
+  if (!data?.user) {
+    // Returning null here drops the whole admin subtree during prerender,
+    // which trips Next 16's instant-navigation validation.
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted">
+        Redirecting to sign in…
+      </div>
+    );
+  }
 
   if (data.user.role !== "admin") {
     return (
