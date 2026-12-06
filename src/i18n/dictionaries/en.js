@@ -762,6 +762,10 @@ const en = {
       wholeNumber: "Please enter a whole number of 0 or more.",
       year: "Please enter a year between 1500 and 2100.",
       privacy: "Please confirm the privacy policy.",
+      tooShort: "Please add a little more detail.",
+      tooLong: "Please shorten this entry.",
+      range: "Please enter a value within the allowed range.",
+      invalidField: "Please review this field.",
       summary: "Please check the highlighted fields.",
     },
     errors: {
@@ -769,6 +773,8 @@ const en = {
         "The enquiry could not be sent. Please check your connection and try again.",
       server:
         "Your enquiry could not be processed at this time. Please try again later.",
+      invalid:
+        "Some information could not be accepted. Review the form and try again.",
       duplicate: "This enquiry has already been submitted.",
       rate: "Too many enquiries in a short time. Please try again in a few minutes.",
     },

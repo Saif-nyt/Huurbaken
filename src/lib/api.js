@@ -5,11 +5,12 @@ export const API_BASE = (
 ).replace(/\/$/, "");
 
 export class ApiError extends Error {
-  constructor(message, status, details) {
+  constructor(message, status, details, code = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.details = details ?? null;
+    this.code = code;
   }
 }
 
@@ -27,7 +28,12 @@ function errorFrom(response, data) {
     data?.error?.message ||
     data?.message ||
     `Request failed (${response.status})`;
-  return new ApiError(message, response.status, data?.error?.details ?? null);
+  return new ApiError(
+    message,
+    response.status,
+    data?.error?.details ?? null,
+    data?.error?.code ?? null,
+  );
 }
 
 /**

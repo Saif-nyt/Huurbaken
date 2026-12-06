@@ -63,11 +63,21 @@ export function validateStep(step, values, messages) {
   if (step === 0) {
     if (!values.propertyType) errors.propertyType = messages.select;
     if (!values.address.trim()) errors.address = messages.required;
+    else if (values.address.trim().length < 3)
+      errors.address = messages.tooShort;
+    else if (values.address.trim().length > 200)
+      errors.address = messages.tooLong;
     if (!values.postalCode.trim()) errors.postalCode = messages.required;
     else if (!isValidPostalCode(values.postalCode))
       errors.postalCode = messages.postalCode;
     if (!values.city.trim()) errors.city = messages.required;
+    else if (values.city.trim().length < 2) errors.city = messages.tooShort;
+    else if (values.city.trim().length > 120) errors.city = messages.tooLong;
     if (!values.country.trim()) errors.country = messages.required;
+    else if (values.country.trim().length < 2)
+      errors.country = messages.tooShort;
+    else if (values.country.trim().length > 120)
+      errors.country = messages.tooLong;
   }
 
   if (step === 1) {
@@ -79,11 +89,18 @@ export function validateStep(step, values, messages) {
       (!Number.isInteger(Number(values.units)) || Number(values.units) < 0)
     ) {
       errors.units = messages.wholeNumber;
+    } else if (values.units !== "" && Number(values.units) > 2000) {
+      errors.units = messages.range;
     }
 
-    for (const key of ["livingArea", "plotArea"]) {
+    for (const [key, maximum] of [
+      ["livingArea", 1_000_000],
+      ["plotArea", 10_000_000],
+    ]) {
       if (values[key] !== "" && !isPositiveNumber(values[key])) {
         errors[key] = messages.nonNegative;
+      } else if (values[key] !== "" && Number(values[key]) > maximum) {
+        errors[key] = messages.range;
       }
     }
 
@@ -93,11 +110,19 @@ export function validateStep(step, values, messages) {
         errors.constructionYear = messages.year;
       }
     }
+    if ((values.tenantInfo ?? "").trim().length > 1000) {
+      errors.tenantInfo = messages.tooLong;
+    }
   }
 
   if (step === 2) {
     if (values.price !== "" && !isPositiveNumber(values.price)) {
       errors.price = messages.nonNegative;
+    } else if (values.price !== "" && Number(values.price) > 1_000_000_000_000) {
+      errors.price = messages.range;
+    }
+    if ((values.message ?? "").trim().length > 2000) {
+      errors.message = messages.tooLong;
     }
   }
 
@@ -105,11 +130,19 @@ export function validateStep(step, values, messages) {
 
   if (step === 4) {
     if (!values.firstName.trim()) errors.firstName = messages.required;
+    else if (values.firstName.trim().length > 80)
+      errors.firstName = messages.tooLong;
     if (!values.lastName.trim()) errors.lastName = messages.required;
+    else if (values.lastName.trim().length > 80)
+      errors.lastName = messages.tooLong;
     if (!values.email.trim()) errors.email = messages.required;
     else if (!isValidEmail(values.email)) errors.email = messages.email;
+    else if (values.email.trim().length > 200)
+      errors.email = messages.tooLong;
     if (!values.phone.trim()) errors.phone = messages.required;
     else if (!isValidPhone(values.phone)) errors.phone = messages.phone;
+    else if (values.phone.trim().length > 40)
+      errors.phone = messages.tooLong;
     if (!values.privacy) errors.privacy = messages.privacy;
   }
 

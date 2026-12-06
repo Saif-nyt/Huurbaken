@@ -155,6 +155,8 @@ export default function EnquiryStepFields({
             id="address"
             name="address"
             autoComplete="street-address"
+            minLength={3}
+            maxLength={200}
             placeholder={placeholders.address}
             value={values.address}
             onChange={handle("address")}
@@ -173,6 +175,7 @@ export default function EnquiryStepFields({
             name="postalCode"
             inputMode="numeric"
             autoComplete="postal-code"
+            maxLength={10}
             placeholder={placeholders.postalCode}
             value={values.postalCode}
             onChange={handle("postalCode")}
@@ -185,6 +188,8 @@ export default function EnquiryStepFields({
             id="city"
             name="city"
             autoComplete="address-level2"
+            minLength={2}
+            maxLength={120}
             placeholder={placeholders.city}
             value={values.city}
             onChange={handle("city")}
@@ -214,6 +219,8 @@ export default function EnquiryStepFields({
             id="country"
             name="country"
             autoComplete="country-name"
+            minLength={2}
+            maxLength={120}
             value={values.country}
             onChange={handle("country")}
             error={errors.country}
@@ -232,6 +239,7 @@ export default function EnquiryStepFields({
             name="units"
             type="number"
             min="0"
+            max="2000"
             step="1"
             inputMode="numeric"
             placeholder={placeholders.units}
@@ -247,6 +255,8 @@ export default function EnquiryStepFields({
             name="livingArea"
             type="number"
             min="0"
+            max="1000000"
+            step="any"
             inputMode="numeric"
             placeholder={placeholders.livingArea}
             value={values.livingArea}
@@ -261,6 +271,8 @@ export default function EnquiryStepFields({
             name="plotArea"
             type="number"
             min="0"
+            max="10000000"
+            step="any"
             inputMode="numeric"
             placeholder={placeholders.plotArea}
             value={values.plotArea}
@@ -342,6 +354,7 @@ export default function EnquiryStepFields({
             id="tenantInfo"
             name="tenantInfo"
             placeholder={placeholders.tenantInfo}
+            maxLength={1000}
             value={values.tenantInfo}
             onChange={handle("tenantInfo")}
             error={errors.tenantInfo}
@@ -360,6 +373,8 @@ export default function EnquiryStepFields({
             name="price"
             type="number"
             min="0"
+            max="1000000000000"
+            step="any"
             inputMode="numeric"
             placeholder={placeholders.price}
             value={values.price}
@@ -394,6 +409,7 @@ export default function EnquiryStepFields({
             id="message"
             name="message"
             placeholder={placeholders.message}
+            maxLength={2000}
             value={values.message}
             onChange={handle("message")}
             error={errors.message}
@@ -428,6 +444,7 @@ export default function EnquiryStepFields({
             id="firstName"
             name="firstName"
             autoComplete="given-name"
+            maxLength={80}
             placeholder={placeholders.firstName}
             value={values.firstName}
             onChange={handle("firstName")}
@@ -445,6 +462,7 @@ export default function EnquiryStepFields({
             id="lastName"
             name="lastName"
             autoComplete="family-name"
+            maxLength={80}
             placeholder={placeholders.lastName}
             value={values.lastName}
             onChange={handle("lastName")}
@@ -458,6 +476,7 @@ export default function EnquiryStepFields({
             name="email"
             type="email"
             autoComplete="email"
+            maxLength={200}
             placeholder={placeholders.email}
             value={values.email}
             onChange={handle("email")}
@@ -471,6 +490,7 @@ export default function EnquiryStepFields({
             name="phone"
             type="tel"
             autoComplete="tel"
+            maxLength={40}
             placeholder={placeholders.phone}
             value={values.phone}
             onChange={handle("phone")}

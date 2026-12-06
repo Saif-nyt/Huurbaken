@@ -30,6 +30,46 @@ let imageSeq = 0;
 // everything. Only text values and the current step are stored (never files),
 // in sessionStorage so the draft disappears when the tab is closed.
 const DRAFT_STORAGE_KEY = "huurbaken:dossier-draft:v1";
+const SERVER_FIELD_STEP = {
+  propertyType: 0,
+  address: 0,
+  postalCode: 0,
+  city: 0,
+  federalState: 0,
+  country: 0,
+  units: 1,
+  livingArea: 1,
+  plotArea: 1,
+  constructionYear: 1,
+  occupancy: 1,
+  condition: 1,
+  tenantInfo: 1,
+  timeframe: 2,
+  price: 2,
+  message: 2,
+  firstName: 4,
+  lastName: 4,
+  email: 4,
+  phone: 4,
+  contactMethod: 4,
+  privacy: 4,
+};
+const SERVER_FIELD_ALIASES = {
+  priceExpectation: "price",
+  privacyAccepted: "privacy",
+};
+
+function mapServerFieldErrors(details, message) {
+  const errors = {};
+  let step = null;
+  for (const field of Object.keys(details ?? {})) {
+    const formField = SERVER_FIELD_ALIASES[field] ?? field;
+    if (!Object.hasOwn(SERVER_FIELD_STEP, formField)) continue;
+    errors[formField] = message;
+    if (step === null) step = SERVER_FIELD_STEP[formField];
+  }
+  return { errors, step };
+}
 
 export default function EnquiryForm({
   locale,
@@ -315,6 +355,38 @@ export default function EnquiryForm({
         setServerError(t.errors.network);
       } else if (error instanceof ApiError && error.status === 429) {
         setServerError(t.errors.rate);
+      } else if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
+        const mapped = mapServerFieldErrors(
+          error.details,
+          t.validation.invalidField,
+        );
+        if (Object.keys(mapped.errors).length > 0) {
+          setErrors(mapped.errors);
+          setStep(mapped.step);
+          setServerError(t.validation.summary);
+        } else {
+          setServerError(t.errors.invalid);
+        }
+      } else if (
+        error instanceof ApiError &&
+        (error.code === "FILE_TOO_LARGE" || error.status === 413)
+      ) {
+        setStep(3);
+        setImageError(t.upload.errors.size);
+      } else if (
+        error instanceof ApiError &&
+        error.code === "TOO_MANY_FILES"
+      ) {
+        setStep(3);
+        setImageError(t.upload.errors.count);
+      } else if (
+        error instanceof ApiError &&
+        error.code === "UNSUPPORTED_FILE_TYPE"
+      ) {
+        setStep(3);
+        setImageError(t.upload.errors.type);
+      } else if (error instanceof ApiError && error.status === 422) {
+        setServerError(t.errors.invalid);
       } else {
         setServerError(t.errors.server);
       }

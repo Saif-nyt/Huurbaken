@@ -766,6 +766,10 @@ const de = {
       wholeNumber: "Bitte geben Sie eine ganze Zahl von 0 oder mehr an.",
       year: "Bitte geben Sie ein Jahr zwischen 1500 und 2100 an.",
       privacy: "Bitte bestätigen Sie die Datenschutzbestimmungen.",
+      tooShort: "Bitte machen Sie etwas ausführlichere Angaben.",
+      tooLong: "Bitte kürzen Sie diese Angabe.",
+      range: "Bitte geben Sie einen Wert innerhalb des zulässigen Bereichs an.",
+      invalidField: "Bitte überprüfen Sie dieses Feld.",
       summary: "Bitte prüfen Sie die markierten Felder.",
     },
     errors: {
@@ -773,6 +777,8 @@ const de = {
         "Die Anfrage konnte nicht gesendet werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       server:
         "Ihre Anfrage konnte derzeit nicht verarbeitet werden. Bitte versuchen Sie es später erneut.",
+      invalid:
+        "Einige Angaben konnten nicht angenommen werden. Bitte prüfen Sie das Formular und versuchen Sie es erneut.",
       duplicate: "Diese Anfrage wurde bereits gesendet.",
       rate: "Es sind zu viele Anfragen in kurzer Zeit eingegangen. Bitte versuchen Sie es in einigen Minuten erneut.",
     },
