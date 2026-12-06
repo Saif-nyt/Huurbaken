@@ -1,0 +1,138 @@
+import { DEFAULT_COUNTRY_BY_LOCALE } from "./constants";
+import {
+  isPositiveNumber,
+  isValidEmail,
+  isValidPhone,
+  isValidPostalCode,
+} from "./utils";
+
+export const ENQUIRY_STEP_COUNT = 3;
+
+export function getInitialValues(locale) {
+  return {
+    propertyType: "",
+    address: "",
+    postalCode: "",
+    city: "",
+    country: DEFAULT_COUNTRY_BY_LOCALE[locale] ?? "Deutschland",
+    units: "",
+    livingArea: "",
+    plotArea: "",
+    constructionYear: "",
+    occupancy: "",
+    condition: "",
+    timeframe: "",
+    price: "",
+    message: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    contactMethod: "email",
+    privacy: false,
+    honeypot: "",
+  };
+}
+
+/** Validates one step and returns a map of field -> message. */
+export function validateStep(step, values, messages) {
+  const errors = {};
+
+  if (step === 0) {
+    if (!values.propertyType) errors.propertyType = messages.select;
+    if (!values.address.trim()) errors.address = messages.required;
+    if (!values.postalCode.trim()) errors.postalCode = messages.required;
+    else if (!isValidPostalCode(values.postalCode))
+      errors.postalCode = messages.postalCode;
+    if (!values.city.trim()) errors.city = messages.required;
+    if (!values.country.trim()) errors.country = messages.required;
+    if (
+      values.units !== "" &&
+      (!Number.isInteger(Number(values.units)) || Number(values.units) < 0)
+    ) {
+      errors.units = messages.number;
+    }
+  }
+
+  if (step === 1) {
+    if (!values.occupancy) errors.occupancy = messages.select;
+    if (!values.condition) errors.condition = messages.select;
+
+    for (const key of ["livingArea", "plotArea"]) {
+      if (values[key] !== "" && !isPositiveNumber(values[key])) {
+        errors[key] = messages.number;
+      }
+    }
+
+    if (values.constructionYear !== "") {
+      const year = Number(values.constructionYear);
+      if (!Number.isInteger(year) || year < 1500 || year > 2100) {
+        errors.constructionYear = messages.number;
+      }
+    }
+
+    if (values.price !== "" && !isPositiveNumber(values.price)) {
+      errors.price = messages.number;
+    }
+  }
+
+  if (step === 2) {
+    if (!values.firstName.trim()) errors.firstName = messages.required;
+    if (!values.lastName.trim()) errors.lastName = messages.required;
+    if (!values.email.trim()) errors.email = messages.required;
+    else if (!isValidEmail(values.email)) errors.email = messages.email;
+    if (!values.phone.trim()) errors.phone = messages.required;
+    else if (!isValidPhone(values.phone)) errors.phone = messages.phone;
+    if (!values.privacy) errors.privacy = messages.privacy;
+  }
+
+  return errors;
+}
+
+export function validateAll(values, messages) {
+  return [0, 1, 2].reduce(
+    (all, step) => ({ ...all, ...validateStep(step, values, messages) }),
+    {},
+  );
+}
+
+/** Returns the first step that still has errors, or null when valid. */
+export function firstInvalidStep(values, messages) {
+  const step = [0, 1, 2].find(
+    (index) => Object.keys(validateStep(index, values, messages)).length > 0,
+  );
+  return step ?? null;
+}
+
+function optionalNumber(value) {
+  return value === "" || value === null || value === undefined
+    ? undefined
+    : Number(value);
+}
+
+export function toPayload(values, locale) {
+  return {
+    propertyType: values.propertyType,
+    address: values.address.trim(),
+    postalCode: values.postalCode.trim(),
+    city: values.city.trim(),
+    country: values.country.trim(),
+    units: optionalNumber(values.units),
+    livingArea: optionalNumber(values.livingArea),
+    plotArea: optionalNumber(values.plotArea),
+    constructionYear: optionalNumber(values.constructionYear),
+    occupancy: values.occupancy,
+    condition: values.condition,
+    timeframe: values.timeframe || undefined,
+    priceExpectation: optionalNumber(values.price),
+    message: values.message.trim() || undefined,
+    firstName: values.firstName.trim(),
+    lastName: values.lastName.trim(),
+    email: values.email.trim(),
+    phone: values.phone.trim(),
+    contactMethod: values.contactMethod || undefined,
+    privacyAccepted: values.privacy,
+    language: locale,
+    honeypot: values.honeypot,
+  };
+}

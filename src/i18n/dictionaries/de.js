@@ -1,0 +1,556 @@
+const de = {
+  meta: {
+    home: {
+      title: "Huurbaken — Immobilien direkt ankaufen",
+      description:
+        "Huurbaken kauft Wohnimmobilien und Gebäude direkt von Eigentümern. Übermitteln Sie Ihre Objektdaten vertraulich und unverbindlich zur ersten Einschätzung.",
+    },
+    howItWorks: {
+      title: "Ablauf — Huurbaken",
+      description:
+        "Vom ersten Objektformular bis zur notariellen Übergabe: So läuft ein direkter Immobilienankauf mit Huurbaken ab.",
+    },
+    about: {
+      title: "Über Huurbaken",
+      description:
+        "Huurbaken erwirbt Immobilien direkt von Eigentümern – diskret, nachvollziehbar und ohne öffentliche Vermarktung.",
+    },
+    faq: {
+      title: "Häufige Fragen — Huurbaken",
+      description:
+        "Antworten auf häufige Fragen zum direkten Immobilienankauf: Ablauf, Kosten, vermietete Objekte und Datenschutz.",
+    },
+    contact: {
+      title: "Kontakt — Huurbaken",
+      description:
+        "Nehmen Sie Kontakt mit Huurbaken auf oder übermitteln Sie direkt Ihre Immobiliendaten.",
+    },
+    sell: {
+      title: "Immobilie anbieten — Huurbaken",
+      description:
+        "Übermitteln Sie die Daten Ihrer Immobilie in wenigen Schritten. Vertraulich, unverbindlich und kostenlos.",
+    },
+    privacy: {
+      title: "Datenschutz — Huurbaken",
+      description:
+        "Informationen zur Verarbeitung personenbezogener Daten bei Huurbaken.",
+    },
+    imprint: {
+      title: "Impressum — Huurbaken",
+      description: "Impressum und Anbieterkennzeichnung von Huurbaken.",
+    },
+  },
+
+  nav: {
+    home: "Start",
+    howItWorks: "Ablauf",
+    about: "Über uns",
+    faq: "FAQ",
+    contact: "Kontakt",
+    cta: "Immobilie anbieten",
+    open: "Menü öffnen",
+    close: "Menü schließen",
+    languageLabel: "Sprache wählen",
+  },
+
+  common: {
+    back: "Zurück",
+    next: "Weiter",
+    previous: "Zurück",
+    step: "Schritt",
+    of: "von",
+    required: "Pflichtfeld",
+    optional: "optional",
+    loading: "Wird geladen …",
+    retry: "Erneut versuchen",
+    send: "Absenden",
+    sending: "Wird gesendet …",
+    errorGeneric:
+      "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    toHome: "Zur Startseite",
+  },
+
+  cta: {
+    submitProperty: "Immobilie anbieten",
+    requestAssessment: "Ersteinschätzung anfragen",
+    howItWorks: "So funktioniert es",
+    contact: "Kontakt aufnehmen",
+    viewFaq: "Alle Fragen ansehen",
+  },
+
+  hero: {
+    eyebrow: "Direkter Immobilienankauf",
+    title: "Wir kaufen Immobilien. Direkt. Persönlich.",
+    text: "Sie besitzen eine Immobilie – vermietet, teilvermietet oder leerstehend? Übermitteln Sie uns die Objektdaten. Wir prüfen Ihre Angaben vertraulich und unverbindlich und melden uns persönlich bei Ihnen.",
+    primary: "Immobilie anbieten",
+    secondary: "So funktioniert es",
+    trust: ["Vertraulich", "Unverbindlich", "Persönlich"],
+    caption: "Wohngebäude · Mehrfamilienhäuser · Renditeobjekte",
+    imageAlt:
+      "Modernes Wohngebäude mit klarer Fassadengliederung und ruhiger Linienführung",
+  },
+
+  values: {
+    eyebrow: "Der direkte Weg",
+    title: "Ein Ankauf ohne Umwege",
+    text: "Statt Inserat, Besichtigungsmarathon und anonymen Interessenten sprechen Sie bei Huurbaken direkt mit dem Käufer. Das verkürzt Wege und hält Ihre Entscheidung in Ihrer Hand.",
+    items: [
+      {
+        title: "Direkter Kontakt zum Käufer",
+        text: "Sie verhandeln nicht über Makler oder Plattformen, sondern unmittelbar mit der ankaufenden Seite.",
+      },
+      {
+        title: "Keine öffentliche Vermarktung",
+        text: "Ihr Objekt muss nicht öffentlich ausgeschrieben werden. Die Prüfung bleibt vertraulich.",
+      },
+      {
+        title: "Persönliche Betreuung",
+        text: "Ein fester Ansprechpartner begleitet Ihre Anfrage vom ersten Formular bis zur Übergabe.",
+      },
+      {
+        title: "Unverbindliche Ersteinschätzung",
+        text: "Die Übermittlung Ihrer Daten ist kostenlos und verpflichtet Sie zu nichts.",
+      },
+    ],
+  },
+
+  types: {
+    eyebrow: "Objektarten",
+    title: "Diese Immobilien prüfen wir",
+    text: "Wir betrachten vermietete und leerstehende Objekte gleichermaßen. Jede Anfrage wird individuell geprüft – ein Anspruch auf Ankauf besteht nicht.",
+    items: [
+      { name: "Wohngebäude", text: "Mehrgeschossige Wohnhäuser im Bestand." },
+      { name: "Mehrfamilienhäuser", text: "Objekte mit mehreren Wohneinheiten." },
+      { name: "Renditeobjekte", text: "Vermietete Kapitalanlagen mit laufenden Erträgen." },
+      { name: "Einzelwohnungen", text: "Eigentumswohnungen und einzelne Einheiten." },
+      { name: "Wohn- und Geschäftshäuser", text: "Gemischte Objekte mit Gewerbeanteil." },
+      { name: "Portfolios", text: "Mehrere Objekte im Paket." },
+    ],
+  },
+
+  why: {
+    eyebrow: "Warum direkt",
+    title: "Gründe für einen direkten Verkauf",
+    text: "Ein direkter Ankauf ist nicht für jede Situation die richtige Wahl. In diesen Fällen kann er den Verkauf jedoch deutlich vereinfachen.",
+    items: [
+      { title: "Diskretion", text: "Keine Veröffentlichung Ihrer Adresse oder Objektfotos." },
+      { title: "Vermietete Objekte", text: "Bestehende Mietverhältnisse sind kein Ausschlusskriterium." },
+      { title: "Ein Ansprechpartner", text: "Klare Kommunikation statt vieler Beteiligter." },
+      { title: "Nachvollziehbarer Ablauf", text: "Sie wissen jederzeit, welcher Schritt als Nächstes folgt." },
+      { title: "Keine Verpflichtung", text: "Sie entscheiden frei, ob Sie ein Angebot annehmen." },
+      { title: "Vertrauliche Einschätzung", text: "Ihre Unterlagen bleiben geschützt und werden nur intern geprüft." },
+    ],
+  },
+
+  process: {
+    eyebrow: "Ablauf",
+    title: "In fünf Schritten zum Ergebnis",
+    text: "Der Ablauf ist bewusst einfach gehalten. Sie entscheiden nach jedem Schritt, ob Sie fortfahren möchten.",
+    steps: [
+      { title: "Objektdaten übermitteln", text: "Sie füllen das Formular aus – auch ohne vorliegende Unterlagen." },
+      { title: "Erste Prüfung", text: "Wir sichten Ihre Angaben und prüfen die Immobilie anhand der verfügbaren Informationen." },
+      { title: "Persönliches Gespräch", text: "Bei Bedarf klären wir offene Fragen und vereinbaren eine Besichtigung." },
+      { title: "Mögliches Kaufangebot", text: "Ist das Objekt geeignet, erhalten Sie ein nachvollziehbares Angebot." },
+      { title: "Notarielle Abwicklung", text: "Einigen sich beide Seiten, folgen Kaufvertrag und Übergabe." },
+    ],
+    note: "Eine Anfrage führt nicht automatisch zu einem Kaufvertrag und begründet keinen Anspruch auf ein Angebot.",
+  },
+
+  editorial: {
+    eyebrow: "Das Modell",
+    title: "Immobilien direkt erwerben",
+    text: "Huurbaken kauft ausgewählte Immobilien in das eigene Bestandsportfolio. Dadurch entfällt die Vermarktung an Dritte: Statt viele Interessenten zu bedienen, prüfen wir eine Immobilie gezielt auf ihre Eignung.",
+    points: [
+      "Prüfung anhand der von Ihnen übermittelten Objektdaten",
+      "Vertrauliche Behandlung Ihrer Angaben",
+      "Persönliche Kommunikation auf Augenhöhe",
+      "Entscheidung ohne Druck und ohne Verpflichtung",
+    ],
+    quote:
+      "Wir nehmen uns Zeit für das Objekt und für die Menschen, die es verkaufen möchten.",
+    imageAlt: "Wohnhaus mit Sicht auf die Fassade und ruhiger Umgebung",
+  },
+
+  faqPreview: {
+    eyebrow: "Fragen",
+    title: "Häufig gefragt",
+    text: "Ein Auszug aus den Fragen, die Eigentümer uns am häufigsten stellen.",
+  },
+
+  ctaBand: {
+    eyebrow: "Ihre Immobilie",
+    title: "Bereit für eine erste Einschätzung?",
+    text: "Übermitteln Sie die Daten Ihrer Immobilie in wenigen Schritten. Die Anfrage ist vertraulich, kostenlos und unverbindlich.",
+    primary: "Immobilie anbieten",
+    secondary: "Fragen ansehen",
+  },
+
+  footer: {
+    tagline: "Property. Clarity. Possibility.",
+    description:
+      "Huurbaken erwirbt Wohnimmobilien und Gebäude direkt von Eigentümern – vertraulich und ohne öffentliche Vermarktung.",
+    navHeading: "Navigation",
+    legalHeading: "Rechtliches",
+    contactHeading: "Kontakt",
+    contactPlaceholder: "Angaben folgen in Kürze",
+    privacy: "Datenschutz",
+    imprint: "Impressum",
+    rights: "Alle Rechte vorbehalten.",
+  },
+
+  howItWorks: {
+    hero: {
+      eyebrow: "Ablauf",
+      title: "Vom ersten Formular bis zur Übergabe",
+      text: "Ein direkter Ankauf ist kein anonymes Verfahren. Wir erklären Ihnen jeden Schritt und lassen Ihnen die Zeit, die Sie brauchen.",
+    },
+    detailTitle: "Was in jedem Schritt passiert",
+    steps: [
+      {
+        title: "Objektdaten übermitteln",
+        text: "Im Formular erfassen Sie Objektart, Adresse, Wohnfläche und den aktuellen Zustand. Fehlende Angaben sind kein Hindernis – lassen Sie einfach offen, was Sie nicht sicher wissen.",
+      },
+      {
+        title: "Erste Prüfung",
+        text: "Wir sehen uns Ihre Angaben an und prüfen, ob das Objekt zu unserem Ankaufprofil passt. Bei Unklarheiten melden wir uns mit Rückfragen.",
+      },
+      {
+        title: "Persönliches Gespräch",
+        text: "In einem Gespräch klären wir Details zu Zustand, Vermietung und Ihren Vorstellungen. Wenn es passt, vereinbaren wir eine Besichtigung.",
+      },
+      {
+        title: "Mögliches Kaufangebot",
+        text: "Ist die Immobilie geeignet, erstellen wir ein Kaufangebot. Sie prüfen es in Ruhe und entscheiden völlig frei.",
+      },
+      {
+        title: "Notarielle Abwicklung",
+        text: "Kommt ein Verkauf zustande, begleiten wir die Beurkundung beim Notar und die Übergabe des Objekts.",
+      },
+    ],
+    disclaimerTitle: "Wichtig zu wissen",
+    disclaimer:
+      "Die Übermittlung einer Anfrage ist unverbindlich. Sie begründet keinen Kaufvertrag und keinen Anspruch auf ein Kaufangebot. Ein Verkauf kommt nur zustande, wenn beide Seiten ausdrücklich zustimmen.",
+    ctaTitle: "Der erste Schritt ist einfach",
+    ctaText: "Übermitteln Sie die Objektdaten – die Anfrage ist vertraulich und kostenlos.",
+  },
+
+  about: {
+    hero: {
+      eyebrow: "Über Huurbaken",
+      title: "Ein Käufer, kein Marktplatz",
+      text: "Huurbaken ist kein Portal und keine Maklervermittlung. Wir erwerben Objekte selbst und treten Eigentümern als direkter Käufer gegenüber.",
+    },
+    approach: {
+      title: "Wie wir arbeiten",
+      text: "Wir kaufen ausgewählte Immobilien in das eigene Bestandsportfolio. Im Mittelpunkt steht die Immobilie selbst: ihre Lage, ihr Zustand und ihre Perspektive. Deshalb prüfen wir jede Anfrage individuell statt nach starren Kriterien.",
+      points: [
+        { title: "Klarheit", text: "Wir formulieren verständlich und ohne versteckte Bedingungen." },
+        { title: "Vertraulichkeit", text: "Ihre Angaben werden ausschließlich intern verwendet." },
+        { title: "Verlässlichkeit", text: "Zugesagte Schritte halten wir ein und informieren, wenn sich etwas ändert." },
+        { title: "Augenhöhe", text: "Ihre Entscheidung steht im Mittelpunkt – nicht der schnellste Abschluss." },
+      ],
+    },
+    ethics: {
+      title: "Was wir nicht tun",
+      points: [
+        "Wir geben keine unverbindlichen Versprechen über einen Ankauf.",
+        "Wir erzeugen keinen Verkaufsdruck.",
+        "Wir verwenden Ihre Daten nicht für öffentliche Vermarktung.",
+        "Wir stellen kein endgültiges Angebot ohne Prüfung des Objekts.",
+      ],
+    },
+    ctaTitle: "Sprechen wir über Ihre Immobilie",
+    ctaText: "Übermitteln Sie Ihre Objektdaten für eine unverbindliche Ersteinschätzung.",
+  },
+
+  faq: {
+    hero: {
+      eyebrow: "Fragen und Antworten",
+      title: "Häufige Fragen",
+      text: "Die wichtigsten Antworten zum direkten Immobilienankauf. Fehlt Ihre Frage, kontaktieren Sie uns gerne direkt.",
+    },
+    items: [
+      {
+        q: "Muss ich vor der Anfrage Unterlagen vorbereiten?",
+        a: "Nein. Für die erste Einschätzung genügen die Angaben im Formular. Unterlagen wie Grundbuchauszug oder Mietaufstellung werden erst relevant, wenn ein Ankauf konkreter wird.",
+      },
+      {
+        q: "Kann ich eine vermietete Immobilie verkaufen?",
+        a: "Ja. Wir prüfen ausdrücklich vermietete, teilvermietete und leerstehende Objekte. Bestehende Mietverhältnisse bleiben bei einem Eigentümerwechsel grundsätzlich bestehen und sind kein Ausschlusskriterium.",
+      },
+      {
+        q: "Ist die Anfrage verbindlich?",
+        a: "Nein. Ihre Anfrage ist unverbindlich und kostenlos. Aus der Übermittlung entsteht weder eine Verkaufsverpflichtung noch ein Anspruch auf ein Kaufangebot.",
+      },
+      {
+        q: "Was passiert nach dem Absenden des Formulars?",
+        a: "Wir sichten Ihre Angaben, prüfen die Immobilie anhand der verfügbaren Informationen und melden uns persönlich bei Ihnen, um offene Fragen zu klären.",
+      },
+      {
+        q: "Wie lange dauert die erste Einschätzung?",
+        a: "Die Dauer hängt vom Objekt und der Informationslage ab. Sobald eine belastbare Einschätzung möglich ist, melden wir uns bei Ihnen.",
+      },
+      {
+        q: "Muss ich ein Angebot annehmen?",
+        a: "Nein. Sie entscheiden vollständig frei, ob Sie ein mögliches Angebot annehmen oder ablehnen. Es entsteht keine Verpflichtung.",
+      },
+      {
+        q: "Welche Objektarten berücksichtigen Sie?",
+        a: "Wir prüfen unter anderem Wohngebäude, Mehrfamilienhäuser, vermietete Renditeobjekte, Einzelwohnungen, Wohn- und Geschäftshäuser sowie kleinere Portfolios. Maßgeblich ist die individuelle Eignung.",
+      },
+      {
+        q: "Fallen für mich Kosten an?",
+        a: "Die Ersteinschätzung und die Kommunikation sind für Eigentümer kostenlos und unverbindlich. Für eine Anfrage entstehen Ihnen keine Kosten.",
+      },
+      {
+        q: "Kaufen Sie auch außerhalb großer Städte?",
+        a: "Wir prüfen Objekte unabhängig von der Größe des Ortes. Ob ein Ankauf sinnvoll ist, hängt von der Immobilie und dem Einzelfall ab.",
+      },
+      {
+        q: "Wie gehen Sie mit meinen Daten um?",
+        a: "Ihre Angaben werden vertraulich und ausschließlich zur Prüfung Ihrer Anfrage verwendet. Weitere Informationen finden Sie in unserer Datenschutzerklärung.",
+      },
+    ],
+  },
+
+  contact: {
+    hero: {
+      eyebrow: "Kontakt",
+      title: "Sprechen Sie mit uns",
+      text: "Sie haben eine Frage oder möchten eine Immobilie anbieten? Nutzen Sie das Formular oder die untenstehenden Angaben.",
+    },
+    infoTitle: "Kontaktdaten",
+    infoNote:
+      "Die vollständigen Kontaktdaten werden in Kürze ergänzt. Nutzen Sie bis dahin gerne das Anfrageformular.",
+    addressLabel: "Anschrift",
+    emailLabel: "E-Mail",
+    phoneLabel: "Telefon",
+    hoursLabel: "Erreichbarkeit",
+    hoursValue: "Montag bis Freitag, nach Vereinbarung",
+    placeholder: "Wird in Kürze ergänzt",
+    formTitle: "Allgemeine Anfrage",
+    formText: "Für konkrete Immobilien nutzen Sie bitte das Objektformular – so erhalten wir alle wichtigen Angaben auf einmal.",
+    formName: "Vor- und Nachname",
+    formEmail: "E-Mail-Adresse",
+    formSubject: "Betreff",
+    formMessage: "Ihre Nachricht",
+    formSubmit: "Nachricht senden",
+    formSuccessTitle: "Vielen Dank für Ihre Nachricht",
+    formSuccessText: "Wir haben Ihre Nachricht erhalten und melden uns bei Ihnen.",
+    formError: "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    sellInstead: "Sie möchten eine Immobilie anbieten?",
+    sellCta: "Zum Objektformular",
+  },
+
+  sell: {
+    hero: {
+      eyebrow: "Immobilie anbieten",
+      title: "Übermitteln Sie Ihre Objektdaten",
+      text: "In wenigen Schritten erfassen wir, worum es bei Ihrer Immobilie geht. Die Angaben werden vertraulich behandelt und verpflichten Sie zu nichts.",
+    },
+    introText: "Pflichtfelder sind mit * gekennzeichnet. Angaben, die Sie nicht kennen, können Sie leer lassen.",
+    asidePrivacy:
+      "Ihre Angaben werden vertraulich behandelt und ausschließlich zur Prüfung Ihrer Anfrage verwendet.",
+    steps: [
+      {
+        n: "01",
+        title: "Objekt",
+        short: "Grunddaten",
+        text: "Um welche Immobilie handelt es sich und wo liegt sie?",
+      },
+      {
+        n: "02",
+        title: "Angaben zum Objekt",
+        short: "Details",
+        text: "Fläche, Zustand und Vermietung – soweit bekannt.",
+      },
+      {
+        n: "03",
+        title: "Kontakt",
+        short: "Ihre Daten",
+        text: "Wie können wir Sie am besten erreichen?",
+      },
+    ],
+    fields: {
+      propertyType: "Objektart",
+      address: "Straße und Hausnummer",
+      postalCode: "Postleitzahl",
+      city: "Ort",
+      country: "Land",
+      units: "Anzahl Wohneinheiten",
+      livingArea: "Wohnfläche (ca. m²)",
+      plotArea: "Grundstücksfläche (ca. m²)",
+      constructionYear: "Baujahr (falls bekannt)",
+      occupancy: "Nutzung",
+      condition: "Zustand",
+      timeframe: "Verkaufszeitpunkt",
+      price: "Preisvorstellung (€, optional)",
+      message: "Zusätzliche Informationen",
+      firstName: "Vorname",
+      lastName: "Nachname",
+      email: "E-Mail-Adresse",
+      phone: "Telefonnummer",
+      contactMethod: "Bevorzugter Kontaktweg",
+      privacy: "Datenschutzerklärung",
+      honeypot: "Bitte nicht ausfüllen",
+    },
+    placeholders: {
+      address: "z. B. Lindenstraße 12",
+      postalCode: "z. B. 10115",
+      city: "z. B. Berlin",
+      units: "z. B. 6",
+      livingArea: "z. B. 420",
+      plotArea: "z. B. 600",
+      constructionYear: "z. B. 1968",
+      price: "z. B. 1.200.000",
+      message:
+        "Ergänzende Hinweise zu Zustand, Mietern oder Besonderheiten …",
+      firstName: "z. B. Anna",
+      lastName: "z. B. Müller",
+      email: "z. B. anna.mueller@example.com",
+      phone: "z. B. 0151 23456789",
+      propertyType: "Bitte wählen …",
+      occupancy: "Bitte wählen …",
+      condition: "Bitte wählen …",
+      timeframe: "Bitte wählen …",
+      contactMethod: "Bitte wählen …",
+    },
+    privacyBefore: "Ich habe die ",
+    privacyLink: "Datenschutzerklärung",
+    privacyAfter:
+      " gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung dieser Anfrage einverstanden. *",
+    submit: "Anfrage absenden",
+    submitting: "Anfrage wird gesendet …",
+    hintOccupancy: "Auch vermietete Objekte sind willkommen.",
+    hintUnknown: "Nicht bekannt? Lassen Sie das Feld einfach leer.",
+    success: {
+      title: "Ihre Anfrage ist eingegangen",
+      text: "Vielen Dank für Ihre Angaben. Wir prüfen Ihre Immobilie anhand der übermittelten Informationen und melden uns persönlich bei Ihnen.",
+      referenceLabel: "Ihre Referenz",
+      referenceNote:
+        "Bitte notieren Sie sich diese Referenz für Rückfragen. Es handelt sich nicht um einen Vertrag oder eine Kaufzusage.",
+      newRequest: "Weitere Immobilie anbieten",
+      toHome: "Zur Startseite",
+    },
+    validation: {
+      required: "Pflichtfeld",
+      select: "Bitte wählen Sie eine Option.",
+      email: "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+      phone: "Bitte geben Sie eine gültige Telefonnummer an.",
+      postalCode: "Bitte geben Sie eine gültige Postleitzahl an.",
+      number: "Bitte geben Sie eine Zahl an.",
+      privacy: "Bitte bestätigen Sie die Datenschutzbestimmungen.",
+      summary: "Bitte prüfen Sie die markierten Felder.",
+    },
+    errors: {
+      network:
+        "Die Anfrage konnte nicht gesendet werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      server:
+        "Ihre Anfrage konnte derzeit nicht verarbeitet werden. Bitte versuchen Sie es später erneut.",
+      duplicate: "Diese Anfrage wurde bereits gesendet.",
+      rate: "Es sind zu viele Anfragen in kurzer Zeit eingegangen. Bitte versuchen Sie es in einigen Minuten erneut.",
+    },
+  },
+
+  options: {
+    propertyType: {
+      apartment: "Eigentumswohnung",
+      single_family: "Einfamilienhaus",
+      multi_family: "Mehrfamilienhaus",
+      residential_building: "Wohngebäude",
+      mixed_use: "Wohn- und Geschäftshaus",
+      commercial: "Gewerbeobjekt",
+      portfolio: "Portfolio / mehrere Objekte",
+      other: "Sonstiges",
+    },
+    occupancy: {
+      rented: "Vermietet",
+      partially_rented: "Teilweise vermietet",
+      vacant: "Leerstehend",
+      owner_occupied: "Eigennutzung",
+      other: "Andere Nutzung",
+    },
+    condition: {
+      as_new: "Neuwertig",
+      good: "Gepflegt",
+      needs_renovation: "Renovierungsbedürftig",
+      needs_major_renovation: "Sanierungsbedürftig",
+      unknown: "Nicht bekannt",
+    },
+    timeframe: {
+      asap: "So bald wie möglich",
+      within_3_months: "Innerhalb von 3 Monaten",
+      within_6_months: "Innerhalb von 6 Monaten",
+      within_12_months: "Innerhalb von 12 Monaten",
+      flexible: "Flexibel",
+      unsure: "Noch unklar",
+    },
+    contactMethod: {
+      email: "E-Mail",
+      phone: "Telefon",
+      both: "Beides möglich",
+    },
+    status: {
+      new: "Neu",
+      under_review: "In Prüfung",
+      contacted: "Kontaktiert",
+      viewing_scheduled: "Besichtigung geplant",
+      offer_prepared: "Angebot vorbereitet",
+      negotiation: "Verhandlung",
+      purchased: "Erworben",
+      rejected: "Abgelehnt",
+      archived: "Archiviert",
+    },
+  },
+
+  privacy: {
+    hero: {
+      eyebrow: "Rechtliches",
+      title: "Datenschutzerklärung",
+      text: "Diese Erklärung beschreibt, wie Huurbaken personenbezogene Daten im Rahmen der Website und der Anfragebearbeitung verarbeitet.",
+    },
+    notice:
+      "Hinweis: Dies ist eine vorläufige Fassung. Die Inhalte sind vor der Veröffentlichung rechtlich zu prüfen und an das Unternehmen anzupassen.",
+    sections: [
+      {
+        title: "Verantwortliche Stelle",
+        body: "Verantwortlich für die Datenverarbeitung ist Huurbaken. Die vollständigen Unternehmens- und Kontaktangaben werden im Impressum ergänzt und müssen vor der Veröffentlichung eingetragen werden.",
+      },
+      {
+        title: "Verarbeitete Daten",
+        body: "Wir verarbeiten die Daten, die Sie über das Objektformular oder das Kontaktformular übermitteln. Dazu gehören Angaben zur Immobilie, zur Nutzung sowie Ihr Name und Ihre Kontaktdaten.",
+      },
+      {
+        title: "Zweck der Verarbeitung",
+        body: "Die Daten werden ausschließlich verwendet, um Ihre Anfrage zu prüfen und mit Ihnen in Kontakt zu treten. Eine Weitergabe zu Werbezwecken findet nicht statt.",
+      },
+      {
+        title: "Speicherdauer",
+        body: "Anfragen werden nur so lange gespeichert, wie es für die Bearbeitung und etwaige gesetzliche Aufbewahrungspflichten erforderlich ist.",
+      },
+      {
+        title: "Ihre Rechte",
+        body: "Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie ein Beschwerderecht bei der zuständigen Aufsichtsbehörde.",
+      },
+    ],
+  },
+
+  imprint: {
+    hero: {
+      eyebrow: "Rechtliches",
+      title: "Impressum",
+      text: "Anbieterkennzeichnung gemäß der geltenden gesetzlichen Vorgaben.",
+    },
+    notice:
+      "Hinweis: Die folgenden Angaben sind Platzhalter und müssen vor der Veröffentlichung durch die echten Unternehmensdaten ersetzt werden.",
+    sections: [
+      { title: "Unternehmensangaben", body: "Huurbaken\n[Anschrift ergänzen]" },
+      { title: "Vertretung", body: "[Vertretungsberechtigte Person ergänzen]" },
+      { title: "Kontakt", body: "[Telefon ergänzen]\n[E-Mail ergänzen]" },
+      { title: "Registereintrag", body: "[Handelsregister und Registernummer ergänzen]" },
+      { title: "Umsatzsteuer-ID", body: "[USt-IdNr. ergänzen, falls vorhanden]" },
+    ],
+  },
+};
+
+export default de;

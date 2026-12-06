@@ -1,0 +1,48 @@
+import PageHero from "@/components/layout/PageHero";
+import Container from "@/components/ui/Container";
+import { getDictionary } from "@/i18n";
+import { buildMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  return buildMetadata({ locale, page: "privacy", path: "/privacy" });
+}
+
+export default async function PrivacyPage({ params }) {
+  const { locale } = await params;
+  const dict = getDictionary(locale);
+  const page = dict.privacy;
+
+  return (
+    <>
+      <PageHero
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        text={page.hero.text}
+      />
+
+      <section className="bg-ivory py-14 lg:py-20">
+        <Container className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-8 lg:col-start-4">
+            <p className="border-l-2 border-gold bg-ivory-dim/60 px-5 py-4 text-sm leading-relaxed text-muted">
+              {page.notice}
+            </p>
+
+            <div className="mt-10 space-y-9">
+              {page.sections.map((section) => (
+                <section key={section.title}>
+                  <h2 className="text-xl text-forest sm:text-2xl">
+                    {section.title}
+                  </h2>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}
