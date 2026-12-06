@@ -12,21 +12,48 @@ import { admin } from "@/lib/services";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 function DetailRow({ label, value }) {
+  if (value === null || value === undefined || value === "") return null;
+
   return (
     <div className="grid gap-1 border-t border-forest/10 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
       <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
         {label}
       </dt>
-      <dd className="text-sm text-forest">{value || "—"}</dd>
+      <dd className="min-w-0 break-words text-sm text-forest">{value}</dd>
     </div>
   );
+}
+
+function loadErrorMessage(code) {
+  if (code === 401) return "Your admin session has expired. Sign in again to continue.";
+  if (code === 403) return "This account does not have permission to view this enquiry.";
+  if (code === 404) return "This enquiry could not be found.";
+  return "The enquiry could not be loaded. Please try again.";
+}
+
+function actionErrorMessage(error, action) {
+  if (error.status === 0) return "The API could not be reached. Check your connection and try again.";
+  if (error.status === 401) return "Your admin session has expired. Sign in again to continue.";
+  if (error.status === 403) return "This account does not have permission to make this change.";
+  if (error.status === 404) return "This enquiry could not be found. Reload the page and try again.";
+  if (error.status === 409) return "This enquiry changed elsewhere. Reload it before trying again.";
+  if (error.status === 422) return "The submitted information could not be accepted. Review it and try again.";
+  return `Could not ${action}. Please try again.`;
 }
 
 function imageSrc(inquiryId, imageId) {
   return `${API_BASE}/api/admin/inquiries/${inquiryId}/images/${imageId}`;
 }
 
-function Lightbox({ images, index, onClose, onNavigate, inquiryId }) {
+function Lightbox({
+  images,
+  index,
+  onClose,
+  onNavigate,
+  inquiryId,
+  failed,
+  onImageError,
+}) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -118,11 +145,19 @@ function Lightbox({ images, index, onClose, onNavigate, inquiryId }) {
         className="relative flex flex-1 items-center justify-center overflow-hidden px-4 pb-4"
         onClick={(event) => event.stopPropagation()}
       >
-        <img
-          src={imageSrc(inquiryId, image.id)}
-          alt={image.originalName || "Property photograph"}
-          className="max-h-full max-w-full object-contain"
-        />
+        {failed ? (
+          <p role="status" className="text-sm text-ivory/70">
+            This photograph is currently unavailable.
+          </p>
+        ) : (
+          <img
+            src={imageSrc(inquiryId, image.id)}
+            crossOrigin="use-credentials"
+            alt={image.originalName || "Property photograph"}
+            onError={() => onImageError(image.id)}
+            className="max-h-full max-w-full object-contain"
+          />
+        )}
 
         {images.length > 1 && (
           <>
@@ -193,8 +228,12 @@ export default function InquiryDetailView() {
   const [confirmStatus, setConfirmStatus] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [loaded, setLoaded] = useState({});
+  const [failedImages, setFailedImages] = useState({});
   const confirmDialogRef = useRef(null);
   const confirmTriggerRef = useRef(null);
+  const statusDialogRef = useRef(null);
+  const statusTriggerRef = useRef(null);
+  const statusCancelRef = useRef(null);
 
   useEffect(() => {
     if (!id) return undefined;
@@ -238,19 +277,21 @@ export default function InquiryDetailView() {
       );
       setConfirmStatus(false);
     } catch (error) {
-      setActionError(error.message || "Status could not be saved.");
+      setActionError(actionErrorMessage(error, "save the status change"));
+      setConfirmStatus(false);
     } finally {
       setSaving(false);
     }
   }
 
-  function requestSave() {
+  function requestSave(trigger) {
     const inquiry = result.status === "ready" ? result.inquiry : null;
     if (!inquiry || saving || statusDraft === inquiry.status) return;
     const consequential =
       (statusDraft === "purchased" || statusDraft === "rejected") &&
       statusDraft !== inquiry.status;
     if (consequential) {
+      statusTriggerRef.current = trigger;
       setConfirmStatus(true);
       return;
     }
@@ -272,7 +313,7 @@ export default function InquiryDetailView() {
       setNewNote("");
       setNoteNotice("Note added.");
     } catch (error) {
-      setNoteError(error.message || "The note could not be saved.");
+      setNoteError(actionErrorMessage(error, "save the note"));
     } finally {
       setNoteSaving(false);
     }
@@ -287,6 +328,47 @@ export default function InquiryDetailView() {
     confirmTriggerRef.current = trigger;
     setConfirmAction(action);
   }
+
+  useEffect(() => {
+    if (!confirmStatus) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    statusCancelRef.current?.focus();
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setConfirmStatus(false);
+        requestAnimationFrame(() => statusTriggerRef.current?.focus());
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusables = Array.from(
+        statusDialogRef.current?.querySelectorAll(
+          'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      requestAnimationFrame(() => statusTriggerRef.current?.focus());
+    };
+  }, [confirmStatus]);
 
   useEffect(() => {
     if (!confirmAction) return undefined;
@@ -333,7 +415,7 @@ export default function InquiryDetailView() {
       await admin.remove(id, true);
       router.push("/admin/inquiries");
     } catch (error) {
-      setActionError(error.message);
+      setActionError(actionErrorMessage(error, "delete this enquiry"));
       setSaving(false);
       setConfirmAction(null);
     }
@@ -351,11 +433,12 @@ export default function InquiryDetailView() {
   if (result.status === "error") {
     return (
       <div className="border border-red-200 bg-red-50 p-6 text-sm text-red-800">
-        {result.code === 404
-          ? "This enquiry could not be found."
-          : `Could not load the enquiry. ${result.error}`}{" "}
-        <Link href="/admin/inquiries" className="underline">
-          Back to enquiries
+        <p>{loadErrorMessage(result.code)}</p>
+        <Link
+          href={result.code === 401 ? "/admin/login" : "/admin/inquiries"}
+          className="mt-3 inline-block underline underline-offset-2"
+        >
+          {result.code === 401 ? "Sign in" : "Back to enquiries"}
         </Link>
       </div>
     );
@@ -365,13 +448,16 @@ export default function InquiryDetailView() {
   const images = inquiry.images ?? [];
   const typeLabel = (group, value) => en.options[group]?.[value] ?? value;
   const history = [...(inquiry.statusHistory ?? [])].sort(
-    (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
   );
   const internalNotes = (inquiry.notes ?? []).filter(
     (note) => note.kind !== "status",
-  );
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const lastUpdated = inquiry.updatedAt ?? inquiry.createdAt;
   const statusChanged = statusDraft !== inquiry.status;
+  const location = [inquiry.postalCode, inquiry.city, inquiry.country]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div>
@@ -385,11 +471,15 @@ export default function InquiryDetailView() {
       <div className="mt-4 flex flex-col gap-4 border-b border-forest/10 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-xl text-forest">{inquiry.reference}</h1>
+            <h1 className="display-3 text-forest">
+              {typeLabel("propertyType", inquiry.propertyType)}
+            </h1>
             <StatusBadge status={inquiry.status} />
           </div>
-          <p className="mt-2 text-sm text-muted">
-            Submitted {formatDateTime(inquiry.createdAt, "en")}
+          <p className="mt-2 font-mono text-sm text-forest">{inquiry.reference}</p>
+          <p className="mt-1 text-sm text-muted">
+            Submitted {formatDateTime(inquiry.createdAt, "en")} · Last updated{" "}
+            {formatDateTime(lastUpdated, "en")}
             {inquiry.language ? ` · ${inquiry.language.toUpperCase()}` : ""}
             {images.length > 0
               ? ` · ${images.length} photo${images.length === 1 ? "" : "s"}`
@@ -401,7 +491,7 @@ export default function InquiryDetailView() {
       {/* 1. Property photographs */}
       <section className="mt-8">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-lg text-forest">Property photographs</h2>
+          <h2 className="text-lg text-forest">Property Images</h2>
           {images.length > 0 && (
             <span className="text-xs text-muted">{images.length} image(s)</span>
           )}
@@ -431,35 +521,52 @@ export default function InquiryDetailView() {
                 <button
                   type="button"
                   onClick={() => setLightbox(index)}
-                  className="group relative block aspect-[4/3] w-full overflow-hidden border border-forest/10 bg-stone"
+                  disabled={Boolean(failedImages[image.id])}
+                  aria-label={`View photograph ${index + 1} of ${images.length}`}
+                  className="group relative block aspect-[4/3] w-full overflow-hidden border border-forest/10 bg-stone disabled:cursor-default"
                 >
-                  {!loaded[image.id] && (
+                  {!loaded[image.id] && !failedImages[image.id] && (
                     <span className="absolute inset-0 animate-pulse bg-stone" />
                   )}
-                  <img
-                    src={imageSrc(inquiry.id, image.id)}
-                    alt={image.originalName || "Property photograph"}
-                    loading="lazy"
-                    onLoad={() =>
-                      setLoaded((previous) => ({
-                        ...previous,
-                        [image.id]: true,
-                      }))
-                    }
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute inset-0 bg-forest/0 transition-colors group-hover:bg-forest/15" />
-                  <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-forest/70 text-ivory opacity-0 transition-opacity group-hover:opacity-100">
-                    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                      <path
-                        d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                  {failedImages[image.id] ? (
+                    <span className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted">
+                      Photograph unavailable
+                    </span>
+                  ) : (
+                    <>
+                      <img
+                        src={imageSrc(inquiry.id, image.id)}
+                        crossOrigin="use-credentials"
+                        alt={image.originalName || "Property photograph"}
+                        loading="lazy"
+                        onLoad={() =>
+                          setLoaded((previous) => ({
+                            ...previous,
+                            [image.id]: true,
+                          }))
+                        }
+                        onError={() =>
+                          setFailedImages((previous) => ({
+                            ...previous,
+                            [image.id]: true,
+                          }))
+                        }
+                        className="h-full w-full object-contain"
                       />
-                    </svg>
-                  </span>
+                      <span className="pointer-events-none absolute inset-0 bg-forest/0 transition-colors group-hover:bg-forest/10" />
+                      <span className="pointer-events-none absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-forest/70 text-ivory opacity-0 transition-opacity group-hover:opacity-100">
+                        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                          <path
+                            d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </>
+                  )}
                 </button>
               </li>
             ))}
@@ -470,26 +577,31 @@ export default function InquiryDetailView() {
       <div className="mt-10 grid gap-10 lg:grid-cols-3">
         {/* 2–7. Property + seller detail */}
         <section className="lg:col-span-2">
-          <h2 className="text-lg text-forest">Property</h2>
+          <h2 className="text-lg text-forest">Property Details</h2>
           <dl className="mt-2">
             <DetailRow
               label="Type"
               value={typeLabel("propertyType", inquiry.propertyType)}
             />
             <DetailRow label="Address" value={inquiry.address} />
-            <DetailRow
-              label="Location"
-              value={`${inquiry.postalCode} ${inquiry.city}, ${inquiry.country}`}
-            />
+            <DetailRow label="Location" value={location} />
             <DetailRow label="Federal state" value={inquiry.federalState} />
             <DetailRow label="Residential units" value={inquiry.units} />
             <DetailRow
               label="Living area"
-              value={inquiry.livingArea ? `${inquiry.livingArea} m²` : ""}
+              value={
+                inquiry.livingArea !== null && inquiry.livingArea !== undefined
+                  ? `${inquiry.livingArea} m²`
+                  : ""
+              }
             />
             <DetailRow
               label="Plot area"
-              value={inquiry.plotArea ? `${inquiry.plotArea} m²` : ""}
+              value={
+                inquiry.plotArea !== null && inquiry.plotArea !== undefined
+                  ? `${inquiry.plotArea} m²`
+                  : ""
+              }
             />
             <DetailRow label="Year built" value={inquiry.constructionYear} />
             <DetailRow
@@ -511,16 +623,14 @@ export default function InquiryDetailView() {
             />
             <DetailRow
               label="Price expectation"
-              value={
-                inquiry.priceExpectation
-                  ? formatCurrency(inquiry.priceExpectation, "en")
-                  : ""
-              }
+              value={inquiry.priceExpectation !== null && inquiry.priceExpectation !== undefined
+                ? formatCurrency(inquiry.priceExpectation, "en")
+                : ""}
             />
             <DetailRow label="Seller message" value={inquiry.message} />
           </dl>
 
-          <h2 className="mt-10 text-lg text-forest">Seller contact</h2>
+          <h2 className="mt-10 text-lg text-forest">Owner Information</h2>
           <dl className="mt-2">
             <DetailRow
               label="Name"
@@ -562,7 +672,7 @@ export default function InquiryDetailView() {
             />
           </dl>
 
-          <h2 className="mt-10 text-lg text-forest">Status history</h2>
+          <h2 className="mt-10 text-lg text-forest">Enquiry Activity</h2>
           {history.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
               No status changes recorded yet. Every later change is stored here
@@ -600,7 +710,7 @@ export default function InquiryDetailView() {
             </ol>
           )}
 
-          <h2 className="mt-10 text-lg text-forest">Internal notes</h2>
+          <h2 className="mt-10 text-lg text-forest">Internal Notes</h2>
           {internalNotes.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
               No internal notes yet. Notes are visible to administrators only.
@@ -719,7 +829,7 @@ export default function InquiryDetailView() {
 
               <button
                 type="button"
-                onClick={requestSave}
+                onClick={(event) => requestSave(event.currentTarget)}
                 disabled={saving || !statusChanged}
                 aria-busy={saving}
                 className="mt-4 h-11 w-full rounded-[2px] bg-forest text-sm font-medium text-ivory transition-colors hover:bg-forest-soft disabled:cursor-not-allowed disabled:opacity-60"
@@ -761,9 +871,18 @@ export default function InquiryDetailView() {
 
       {confirmStatus && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest/60 p-4">
-          <div className="w-full max-w-md border border-forest/10 bg-white p-6 shadow-lift">
-            <h2 className="text-lg text-forest">Confirm status change</h2>
-            <p className="mt-3 text-sm text-muted">
+          <div
+            ref={statusDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="status-confirm-title"
+            aria-describedby="status-confirm-description"
+            className="w-full max-w-md border border-forest/10 bg-white p-6 shadow-lift"
+          >
+            <h2 id="status-confirm-title" className="text-lg text-forest">
+              Confirm status change
+            </h2>
+            <p id="status-confirm-description" className="mt-3 text-sm text-muted">
               Mark {inquiry.reference} as{" "}
               <strong className="text-forest">{statusLabel(statusDraft)}</strong>?
               {" "}This is a consequential change and is recorded in the status
@@ -780,6 +899,7 @@ export default function InquiryDetailView() {
               </button>
               <button
                 type="button"
+                ref={statusCancelRef}
                 onClick={() => setConfirmStatus(false)}
                 disabled={saving}
                 className="h-11 flex-1 rounded-[2px] border border-forest/20 text-sm text-forest transition-colors hover:bg-forest hover:text-ivory"
@@ -796,6 +916,10 @@ export default function InquiryDetailView() {
           images={images}
           index={lightbox}
           inquiryId={inquiry.id}
+          failed={Boolean(failedImages[images[lightbox]?.id])}
+          onImageError={(imageId) =>
+            setFailedImages((previous) => ({ ...previous, [imageId]: true }))
+          }
           onClose={() => setLightbox(null)}
           onNavigate={(next) =>
             setLightbox((current) => {
