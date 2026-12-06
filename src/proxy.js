@@ -7,13 +7,25 @@ import {
 
 /**
  * Locale routing:
- * - /de/... and /en/... pass through and remember the choice in a cookie.
+ * - /nl/... and /en/... pass through and remember the choice in a cookie.
  * - everything else is redirected to the remembered (or default) locale.
  * Admin, API and static asset paths are excluded via the matcher below.
  */
 export function proxy(request) {
   const { pathname } = request.nextUrl;
   const firstSegment = pathname.split("/")[1];
+
+  if (firstSegment === "de") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${defaultLocale}${pathname.slice(3)}`;
+    const response = NextResponse.redirect(url);
+    response.cookies.set(localeCookieName, defaultLocale, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+    return response;
+  }
 
   if (hasLocale(firstSegment)) {
     const response = NextResponse.next();

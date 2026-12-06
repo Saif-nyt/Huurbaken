@@ -23,9 +23,9 @@ const display = Instrument_Serif({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-const defaultTitle = "Huurbaken — Immobilien direkt ankaufen";
+const defaultTitle = "Huurbaken — Woningen rechtstreeks aankopen";
 const defaultDescription =
-  "Huurbaken kauft Wohnimmobilien und Gebäude direkt von Eigentümern. Übermitteln Sie Ihre Objektdaten vertraulich und unverbindlich zur ersten Einschätzung.";
+  "Huurbaken koopt woningen en gebouwen rechtstreeks van eigenaars. Deel uw objectgegevens vertrouwelijk en vrijblijvend voor een eerste beoordeling.";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -42,7 +42,7 @@ export const metadata = {
         url: "/images/hero.jpg",
         width: 2400,
         height: 1500,
-        alt: "Modernes Wohngebäude",
+        alt: "Modern woongebouw",
       },
     ],
   },
@@ -63,7 +63,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="de"
+      lang="nl"
       data-scroll-behavior="smooth"
       className={`${manrope.variable} ${display.variable}`}
     >

@@ -14,7 +14,7 @@ export default function DossierPreview({
   values,
   dict,
   onEdit,
-  locale = "de",
+  locale = "nl",
   className,
 }) {
   const p = dict.sell.panel;

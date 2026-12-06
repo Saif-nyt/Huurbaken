@@ -16,7 +16,7 @@ export function getInitialValues(locale) {
     postalCode: "",
     city: "",
     federalState: "",
-    country: DEFAULT_COUNTRY_BY_LOCALE[locale] ?? "Deutschland",
+    country: DEFAULT_COUNTRY_BY_LOCALE[locale] ?? "Duitsland",
     units: "",
     livingArea: "",
     plotArea: "",

@@ -1,6 +1,6 @@
 # Huurbaken
 
-A bilingual (German default, English) property acquisition website for
+A bilingual (Dutch default, English) property acquisition website for
 **Huurbaken**, a fictional company that buys residential properties and
 buildings directly from owners. The frontend is a Next.js App Router app; the
 API lives in the sibling `../huurbaken-backend` project.
@@ -10,7 +10,7 @@ API lives in the sibling `../huurbaken-backend` project.
 - Next.js 16 (App Router, Turbopack, React Compiler, Cache Components)
 - React 19, plain JavaScript/JSX (no TypeScript)
 - Tailwind CSS v4 (CSS-first tokens in `src/app/globals.css`)
-- Playfair Display (headings) + Manrope (body) via `next/font`
+- Instrument Serif (headings) + Manrope (body) via `next/font`
 - Better Auth client for the administrator session
 
 ## Getting started
@@ -48,7 +48,7 @@ back to localhost in production when the API URL is missing.
 
 ## Routes
 
-Public, locale-prefixed (`/de/...` is the default):
+Public, locale-prefixed (`/nl/...` is the default):
 
 | Path                      | Page                                   |
 | ------------------------- | -------------------------------------- |
@@ -74,8 +74,9 @@ Private (not localized, `noindex`):
 ## Internationalisation
 
 - `src/i18n/config.js` — locales, default locale, cookie name.
-- `src/i18n/dictionaries/{de,en}.js` — all public copy, grouped by page.
+- `src/i18n/dictionaries/{nl,en}.js` — all public copy, grouped by page.
 - `src/proxy.js` — redirects non-prefixed paths to the remembered/default locale.
+- Legacy `/de/...` links redirect to the Dutch `/nl/...` equivalent.
 - The language switch swaps the first path segment and preserves the rest of the
   route. An in-progress enquiry is held in `EnquiryDraftProvider` (mounted in the
   root layout) so switching language does not clear the form.

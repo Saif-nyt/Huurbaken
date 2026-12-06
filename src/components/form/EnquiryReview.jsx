@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 function Row({ label, value, full, empty }) {
   return (
@@ -43,7 +43,7 @@ function ReviewSection({ title, step, edit, onEdit, children }) {
  * Final review step. It repeats the dossier as a document, with a precise edit
  * action per section so the seller never loses their place or their input.
  */
-export default function EnquiryReview({ values, dict, onEdit }) {
+export default function EnquiryReview({ values, dict, locale, onEdit }) {
   const t = dict.sell;
   const labels = t.fields;
   const options = dict.options;
@@ -136,11 +136,7 @@ export default function EnquiryReview({ values, dict, onEdit }) {
           label={labels.price}
           value={
             values.price !== ""
-              ? new Intl.NumberFormat("de-DE", {
-                  style: "currency",
-                  currency: "EUR",
-                  maximumFractionDigits: 0,
-                }).format(Number(values.price))
+              ? formatCurrency(values.price, locale)
               : ""
           }
           empty={empty}

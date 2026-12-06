@@ -6,7 +6,7 @@ const EnquiryDraftContext = createContext(null);
 
 /**
  * Keeps the in-progress enquiry above the locale routes so switching between
- * German and English does not wipe what the visitor already typed.
+ * Dutch and English does not wipe what the visitor already typed.
  */
 export function EnquiryDraftProvider({ children }) {
   const [draft, setDraft] = useState(null);

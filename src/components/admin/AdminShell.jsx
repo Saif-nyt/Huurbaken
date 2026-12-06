@@ -88,7 +88,7 @@ export default function AdminShell({ children }) {
 
         <div className="border-t border-ivory/10 px-3 py-5">
           <Link
-            href="/de"
+            href="/nl"
             className="flex items-center gap-3 rounded-[2px] px-3 py-2.5 text-sm text-ivory/60 transition-colors hover:bg-ivory/[0.04] hover:text-ivory"
           >
             <svg

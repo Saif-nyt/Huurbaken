@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Huurbaken is a bilingual (German default, English) property acquisition website.
+Huurbaken is a bilingual (Dutch default, English) property acquisition website.
 The frontend is this Next.js 16 App Router app (plain JavaScript); the API is a
 separate Express project in the sibling folder `../huurbaken-backend`.
 
@@ -21,7 +21,7 @@ admin credentials are in `../huurbaken-backend/.admin-credentials.txt` (git-igno
 - JavaScript only. Uses `jsconfig.json`, not `tsconfig.json` — do not add `.ts`/`.tsx` files or type-only syntax.
 - Import alias `@/*` maps to `src/*` (`jsconfig.json`).
 - Public routes live under `src/app/[locale]/`; the admin app under `src/app/admin/`. Locale redirects are in `src/proxy.js` — Next 16 renamed `middleware` to `proxy`, so do not add `middleware.js`.
-- All public copy lives in `src/i18n/dictionaries/{de,en}.js` and is read with `getDictionary(locale)`. Add new strings to both dictionaries.
+- All public copy lives in `src/i18n/dictionaries/{nl,en}.js` and is read with `getDictionary(locale)`. Add new strings to both dictionaries.
 - `cacheComponents` is enabled and will fail the build on direct runtime reads (`new Date()`, `cookies()`, uncached `params`). Keep server components static, cache time with `"use cache"`, and note that `<html lang>` is corrected client-side by `HtmlLang`.
 - Tailwind v4 is CSS-first: theme tokens are declared with `@theme inline` in `src/app/globals.css`. There is intentionally no `tailwind.config.js` or `postcss.config.*`; the `@tailwindcss/turbopack` loader is registered through `turbopack.rules` in `next.config.mjs`. Do not add a JS Tailwind config.
 - Frontend env is limited to `NEXT_PUBLIC_API_URL` (backend origin) and `NEXT_PUBLIC_SITE_URL`. Auth/database secrets belong only to the backend and must never be referenced in client code.

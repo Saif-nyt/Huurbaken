@@ -561,6 +561,7 @@ export default function EnquiryStepFields({
       <EnquiryReview
         values={values}
         dict={dict}
+        locale={locale}
         onEdit={onEditStep}
       />
     );

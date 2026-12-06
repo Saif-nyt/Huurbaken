@@ -6,18 +6,18 @@ export default function NotFound() {
       <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative">
         <p className="eyebrow justify-center text-terracotta-deep">404</p>
-        <h1 className="display-2 mt-5 text-ivory">Seite nicht gefunden</h1>
+        <h1 className="display-2 mt-5 text-ivory">Pagina niet gevonden</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/70">
-          Die angeforderte Seite existiert nicht oder wurde verschoben.
+          De pagina die u zoekt bestaat niet of is verplaatst.
           <br />
           The page you are looking for does not exist.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/de"
+            href="/nl"
             className="inline-flex h-11 items-center rounded-[2px] bg-terracotta px-5 text-sm font-medium text-white transition-colors hover:bg-terracotta-deep"
           >
-            Deutsch
+            Nederlands
           </Link>
           <Link
             href="/en"

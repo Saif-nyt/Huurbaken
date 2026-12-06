@@ -1,17 +1,17 @@
-// German is the default visitor experience; English is the secondary locale.
-export const locales = ["de", "en"];
-export const defaultLocale = "de";
+// Dutch is the default visitor experience; English is the secondary locale.
+export const locales = ["nl", "en"];
+export const defaultLocale = "nl";
 export const localeCookieName = "huurbaken_locale";
 
 /** Label shown in the language switcher for each locale. */
 export const localeLabels = {
-  de: "DE",
+  nl: "NL",
   en: "EN",
 };
 
 /** Human readable names, used for the <html lang> and metadata. */
 export const localeNames = {
-  de: "Deutsch",
+  nl: "Nederlands",
   en: "English",
 };
 

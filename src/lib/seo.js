@@ -26,7 +26,7 @@ export function buildMetadata({ locale, page, path = "", image }) {
       title: meta.title,
       description: meta.description,
       url: canonical,
-      locale: locale === "de" ? "de_DE" : "en_GB",
+      locale: locale === "nl" ? "nl_NL" : "en_GB",
       images: [{ url: ogImage, width: 2400, height: 1500, alt: meta.title }],
     },
     twitter: {

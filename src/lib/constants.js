@@ -100,7 +100,7 @@ export function submissionRangeFrom(value, now = new Date()) {
 
 // Default country shown in the enquiry form, per locale.
 export const DEFAULT_COUNTRY_BY_LOCALE = {
-  de: "Deutschland",
+  nl: "Duitsland",
   en: "Germany",
 };
 
