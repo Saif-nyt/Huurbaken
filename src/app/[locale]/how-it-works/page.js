@@ -1,9 +1,12 @@
 import ClosingCta from "@/components/home/ClosingCta";
+import Annotation from "@/components/ui/Annotation";
 import Container from "@/components/ui/Container";
 import PageHero from "@/components/layout/PageHero";
 import Reveal from "@/components/ui/Reveal";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/seo";
+
+export const instant = false;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -28,7 +31,15 @@ export default async function HowItWorksPage({ params }) {
       <section className="bg-alabaster py-16 lg:py-24">
         <Container>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="display-2 max-w-xl text-forest">{page.detailTitle}</h2>
+            <div>
+              <Annotation
+                code={dict.annotations.codes.process}
+                label={dict.annotations.architecturalProfile}
+              />
+              <h2 className="display-2 mt-4 max-w-xl text-forest">
+                {page.detailTitle}
+              </h2>
+            </div>
             <span aria-hidden className="hidden h-px flex-1 bg-forest/15 sm:block" />
           </div>
 
@@ -65,7 +76,7 @@ export default async function HowItWorksPage({ params }) {
         </Container>
       </section>
 
-      <ClosingCta locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} index={null} />
     </>
   );
 }

@@ -21,7 +21,7 @@ export default function SectionHeading({
         <p
           className={cn(
             "eyebrow",
-            tone === "light" && "text-terracotta",
+            tone === "light" && "eyebrow--light",
             align === "center" && "justify-center",
           )}
         >

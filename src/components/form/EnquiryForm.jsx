@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import { ApiError } from "@/lib/api";
 import {
+  dossierTypeSlug,
+  resolveDossierPropertyType,
+} from "@/lib/constants";
+import {
   ENQUIRY_STEP_COUNT,
   MAX_IMAGES,
   firstInvalidStep,
@@ -16,19 +20,41 @@ import {
 import { inquiries } from "@/lib/services";
 import { cn } from "@/lib/utils";
 import { useEnquiryDraft } from "@/providers/EnquiryDraftProvider";
+import DossierConfirmation from "./DossierConfirmation";
 import DossierPreview from "./DossierPreview";
 import EnquiryStepFields from "./EnquiryStepFields";
 
 let imageSeq = 0;
 
-export default function EnquiryForm({ locale, dict }) {
+// A six-step dossier is long enough that an accidental refresh must not erase
+// everything. Only text values and the current step are stored (never files),
+// in sessionStorage so the draft disappears when the tab is closed.
+const DRAFT_STORAGE_KEY = "huurbaken:dossier-draft:v1";
+
+export default function EnquiryForm({
+  locale,
+  dict,
+  initialPropertyType = "",
+  onSuccessChange,
+}) {
   const t = dict.sell;
   const { draft, setDraft } = useEnquiryDraft();
-
-  const [values, setValues] = useState(
-    () => draft?.values ?? getInitialValues(locale),
+  const incomingPropertyType = resolveDossierPropertyType(initialPropertyType);
+  const incomingChangesType = Boolean(
+    incomingPropertyType &&
+      draft?.values?.propertyType &&
+      draft.values.propertyType !== incomingPropertyType,
   );
-  const [step, setStep] = useState(() => draft?.step ?? 0);
+
+  const [values, setValues] = useState(() => {
+    const initial = draft?.values ?? getInitialValues(locale);
+    return incomingPropertyType
+      ? { ...initial, propertyType: incomingPropertyType }
+      : initial;
+  });
+  const [step, setStep] = useState(() =>
+    incomingChangesType ? 0 : (draft?.step ?? 0),
+  );
   const [images, setImages] = useState(() => draft?.images ?? []);
   const [imageError, setImageError] = useState("");
   const [errors, setErrors] = useState({});
@@ -36,15 +62,104 @@ export default function EnquiryForm({ locale, dict }) {
   const [progress, setProgress] = useState(0);
   const [serverError, setServerError] = useState("");
   const [reference, setReference] = useState("");
-  const [photoCount, setPhotoCount] = useState(0);
 
   const submittingRef = useRef(false);
   const topRef = useRef(null);
+  const hadProviderDraft = useRef(Boolean(draft));
+  const [hydrated, setHydrated] = useState(false);
 
-  // Persist the draft above the locale routes so switching language keeps it.
+  // Keep the in-memory draft above the locale routes so a language switch keeps
+  // it, and mirror the text portion to sessionStorage so a reload does too.
   useEffect(() => {
     setDraft({ values, step, images });
-  }, [values, step, images, setDraft]);
+    if (!hydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({ values, step }),
+      );
+    } catch {
+      // Storage can be unavailable in private mode; the form still works.
+    }
+  }, [values, step, images, setDraft, hydrated]);
+
+  // Restore once on mount. A provider draft is always newer than storage and
+  // wins when the visitor switches language mid-flow.
+  useEffect(() => {
+    if (!hadProviderDraft.current) {
+      try {
+        const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+        const stored = raw ? JSON.parse(raw) : null;
+        if (stored?.values && typeof stored.values === "object") {
+          const base = getInitialValues(locale);
+          const restored = {};
+          for (const key of Object.keys(base)) {
+            if (stored.values[key] !== undefined) restored[key] = stored.values[key];
+          }
+          const restoredType = restored.propertyType ?? "";
+          // One-time rehydration from an external store. The server has no
+          // access to sessionStorage, so this necessarily happens after mount.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setValues({
+            ...base,
+            ...restored,
+            ...(incomingPropertyType
+              ? { propertyType: incomingPropertyType }
+              : {}),
+          });
+          const nextStep = Number(stored.step);
+          if (Number.isInteger(nextStep)) {
+            // A new homepage selection starts at step one. Refreshing an
+            // existing dossier keeps the step the visitor had reached.
+            setStep(
+              incomingPropertyType && restoredType !== incomingPropertyType
+                ? 0
+                : Math.min(Math.max(nextStep, 0), ENQUIRY_STEP_COUNT - 1),
+            );
+          }
+        }
+      } catch {
+        // Ignore malformed drafts and start clean.
+      }
+    }
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the URL in step with the form without triggering a client navigation.
+  // A refresh, a shared link and browser history therefore all resolve to the
+  // same preselected property type.
+  useEffect(() => {
+    if (!hydrated) return;
+    const slug = dossierTypeSlug(values.propertyType);
+    const url = new URL(window.location.href);
+    const current = url.searchParams.get("type") ?? "";
+    if (slug === current) return;
+    if (slug) url.searchParams.set("type", slug);
+    else url.searchParams.delete("type");
+    window.history.replaceState(window.history.state, "", url);
+  }, [values.propertyType, hydrated]);
+
+  function clearStoredDraft() {
+    try {
+      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Nothing to clean up when storage is unavailable.
+    }
+  }
+
+  // On success the form is replaced by the confirmation document. Move to it
+  // and give the document heading focus without yanking the visual position.
+  useEffect(() => {
+    if (status !== "success") return undefined;
+    const frame = requestAnimationFrame(() => {
+      scrollToTop();
+      document
+        .getElementById("confirmation-title")
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [status]);
 
   function scrollToTop() {
     const reduce =
@@ -179,13 +294,21 @@ export default function EnquiryForm({ locale, dict }) {
             )
           : await inquiries.create(payload);
 
-      const uploaded = images.length;
+      const nextReference = response?.data?.reference ?? "";
+      if (!nextReference) {
+        // Never show a receipt without a real backend reference.
+        setStatus("idle");
+        setServerError(t.errors.server);
+        scrollToTop();
+        return;
+      }
+
       for (const image of images) URL.revokeObjectURL(image.preview);
-      setPhotoCount(uploaded);
-      setReference(response?.data?.reference ?? "");
+      setReference(nextReference);
       setStatus("success");
       setDraft(null);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      clearStoredDraft();
+      onSuccessChange?.(true);
     } catch (error) {
       setStatus("idle");
       if (error instanceof ApiError && error.status === 0) {
@@ -210,69 +333,24 @@ export default function EnquiryForm({ locale, dict }) {
     setErrors({});
     setServerError("");
     setReference("");
-    setPhotoCount(0);
     setStatus("idle");
     setDraft(null);
+    clearStoredDraft();
+    onSuccessChange?.(false);
     scrollToTop();
   }
 
   if (status === "success") {
     return (
-      <div
-        ref={topRef}
-        className="relative scroll-mt-28 border border-forest/15 bg-white p-7 shadow-soft sm:p-10"
-      >
-        <span aria-hidden className="pointer-events-none absolute -inset-px">
-          <span className="absolute -left-1 -top-1 h-2.5 w-2.5 border-l border-t border-forest/40" />
-          <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-r border-t border-forest/40" />
-          <span className="absolute -bottom-1 -left-1 h-2.5 w-2.5 border-b border-l border-forest/40" />
-          <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 border-b border-r border-forest/40" />
-        </span>
-
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest text-ivory">
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-            <path
-              d="m5 12 4.5 4.5L19 7"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-
-        <p className="spec mt-6 text-terracotta-deep">
-          {t.panel.kicker}
-        </p>
-        <h2 className="display-2 mt-3 text-forest">{t.success.title}</h2>
-        <p className="lead mt-4 max-w-xl text-muted">{t.success.text}</p>
-
-        {reference && (
-          <div className="mt-8 border border-forest/15 bg-alabaster p-5">
-            <p className="label text-muted">{t.success.referenceLabel}</p>
-            <p className="mt-2 font-mono text-lg tracking-wide text-forest">
-              {reference}
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-muted">
-              {t.success.referenceNote}
-            </p>
-          </div>
-        )}
-
-        {photoCount > 0 && (
-          <p className="mt-4 text-xs text-muted">
-            {t.success.imagesNote.replace("{count}", String(photoCount))}
-          </p>
-        )}
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button type="button" onClick={resetForm} variant="primary">
-            {t.success.newRequest}
-          </Button>
-          <Button href={`/${locale}`} variant="outline">
-            {t.success.toHome}
-          </Button>
-        </div>
+      <div ref={topRef} className="scroll-mt-24">
+        <DossierConfirmation
+          locale={locale}
+          dict={dict}
+          reference={reference}
+          values={values}
+          images={images}
+          onReset={resetForm}
+        />
       </div>
     );
   }
@@ -281,7 +359,7 @@ export default function EnquiryForm({ locale, dict }) {
   const uploading = status === "submitting" && images.length > 0;
 
   return (
-    <div ref={topRef} className="scroll-mt-28">
+    <div ref={topRef} className="scroll-mt-24">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
           <div className="border border-forest/15 bg-white shadow-soft">
@@ -315,16 +393,14 @@ export default function EnquiryForm({ locale, dict }) {
                         <span
                           className={cn(
                             "font-serif text-sm",
-                            index === step
-                              ? "text-terracotta"
-                              : "text-muted",
+                            index === step ? "text-terracotta-deep" : "text-muted",
                           )}
                         >
                           {entry.n}
                         </span>
                         <span
                           className={cn(
-                            "hidden text-[0.65rem] font-semibold uppercase tracking-[0.14em] sm:inline",
+                            "hidden text-[0.62rem] font-semibold uppercase tracking-[0.14em] sm:inline",
                             index === step ? "text-forest" : "text-muted",
                           )}
                         >
@@ -379,7 +455,7 @@ export default function EnquiryForm({ locale, dict }) {
               </div>
 
               {uploading && (
-                <div className="px-6 pb-5 sm:px-8">
+                <div className="px-6 pb-5 sm:px-8" role="status" aria-live="polite">
                   <div className="flex items-center justify-between text-xs text-muted">
                     <span>{t.upload.uploading}</span>
                     <span className="tabular-nums">{progress}%</span>
@@ -443,12 +519,13 @@ export default function EnquiryForm({ locale, dict }) {
           </div>
         </div>
 
-        <aside className="lg:col-span-5">
-          <div className="lg:sticky lg:top-28">
+        <aside className="hidden lg:col-span-5 lg:block">
+          <div className="no-scrollbar lg:sticky lg:top-28 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:pr-1">
             <DossierPreview
               values={values}
               images={images}
               dict={dict}
+              locale={locale}
               onEdit={goToStep}
             />
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">
@@ -457,6 +534,40 @@ export default function EnquiryForm({ locale, dict }) {
           </div>
         </aside>
       </div>
+
+      {/* The form comes first on small screens; the live document stays
+          available as a disclosure once the current step has been read. */}
+      <details className="group mt-6 border border-forest/15 bg-white lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+          <span className="min-w-0">
+            <span className="spec block text-muted">{t.panel.kicker}</span>
+            <span className="mt-1 block font-serif text-lg text-forest">
+              {t.panel.profile}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2 whitespace-nowrap spec text-terracotta-deep">
+            {t.panel.live}
+            <span
+              aria-hidden
+              className="text-base leading-none transition-transform duration-300 group-open:rotate-45"
+            >
+              +
+            </span>
+          </span>
+        </summary>
+        <div className="border-t border-forest/10 p-3">
+          <DossierPreview
+            values={values}
+            images={images}
+            dict={dict}
+            locale={locale}
+            onEdit={(index) => {
+              goToStep(index);
+              topRef.current?.scrollIntoView({ block: "start" });
+            }}
+          />
+        </div>
+      </details>
     </div>
   );
 }

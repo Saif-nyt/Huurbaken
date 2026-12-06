@@ -45,12 +45,12 @@ export default function AdminShell({ children }) {
   }
 
   return (
-    <div className="min-h-dvh bg-alabaster lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-dvh bg-alabaster lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* Desktop sidebar */}
       <aside className="hidden bg-forest text-ivory lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="border-b border-ivory/10 px-6 py-6">
           <Link href="/admin/dashboard" aria-label="Huurbaken admin">
-            <Logo className="w-[128px]" />
+            <Logo className="h-8" />
           </Link>
           <p className="mt-4 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-ivory/40">
             Acquisition console
@@ -131,12 +131,12 @@ export default function AdminShell({ children }) {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh w-full min-w-0 flex-col">
         {/* Mobile header */}
         <header className="sticky top-0 z-30 border-b border-forest/10 bg-forest px-4 py-3 text-ivory lg:hidden">
           <div className="flex items-center justify-between">
             <Link href="/admin/dashboard" aria-label="Huurbaken admin">
-              <Logo className="w-[112px]" />
+              <Logo className="h-7" />
             </Link>
             <button
               type="button"

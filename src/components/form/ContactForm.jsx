@@ -1,23 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import { isValidEmail } from "@/lib/utils";
 import { contact } from "@/lib/services";
 import { Field, Input, Textarea } from "./Field";
 
+const DRAFT_KEY = "huurbaken-contact-draft";
+const EMPTY_VALUES = { name: "", email: "", subject: "", message: "" };
+
+function readDraft() {
+  if (typeof window === "undefined") return EMPTY_VALUES;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return EMPTY_VALUES;
+    const draft = JSON.parse(raw);
+    return {
+      name: typeof draft.name === "string" ? draft.name : "",
+      email: typeof draft.email === "string" ? draft.email : "",
+      subject: typeof draft.subject === "string" ? draft.subject : "",
+      message: typeof draft.message === "string" ? draft.message : "",
+    };
+  } catch {
+    return EMPTY_VALUES;
+  }
+}
+
 export default function ContactForm({ dict, locale }) {
   const t = dict.contact;
   const validation = dict.sell.validation;
-  const [values, setValues] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [values, setValues] = useState(readDraft);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const [serverError, setServerError] = useState("");
+
+  useEffect(() => {
+    try {
+      if (Object.values(values).some((value) => value.trim())) {
+        window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
+      } else {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      }
+    } catch {
+      // Draft persistence is an enhancement, not a submission requirement.
+    }
+  }, [values]);
 
   function handleChange(key, value) {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -39,6 +66,12 @@ export default function ContactForm({ dict, locale }) {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      const firstInvalid = ["name", "email", "message"].find(
+        (key) => nextErrors[key],
+      );
+      requestAnimationFrame(() => {
+        document.getElementById(firstInvalid)?.focus();
+      });
       return;
     }
 
@@ -53,7 +86,12 @@ export default function ContactForm({ dict, locale }) {
         language: locale,
       });
       setStatus("success");
-      setValues({ name: "", email: "", subject: "", message: "" });
+      setValues(EMPTY_VALUES);
+      try {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Nothing to clean up when storage is unavailable.
+      }
     } catch {
       setStatus("idle");
       setServerError(t.formError);

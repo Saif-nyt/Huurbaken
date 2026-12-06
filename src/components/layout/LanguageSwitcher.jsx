@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Swaps the first path segment while keeping the rest of the route intact.
- * Also stores the choice so a later visit to "/" lands in the same language.
+ * This is a client-side transition: the draft provider sits above the locale
+ * segment, so typed values and selected photographs survive the switch without
+ * a document reload. The server-rendered shell is replaced cleanly by the
+ * App Router, leaving no duplicate landmarks or IDs behind.
  */
 export default function LanguageSwitcher({
   locale,
@@ -46,10 +49,11 @@ export default function LanguageSwitcher({
             )}
             <Link
               href={`/${code}${rest ? `/${rest}` : ""}`}
+              hrefLang={code}
               aria-current={active ? "true" : undefined}
               onClick={onNavigate}
               className={cn(
-                "transition-colors",
+                "inline-flex h-11 min-w-6 items-center justify-center transition-colors",
                 tone === "light"
                   ? active
                     ? "text-ivory"

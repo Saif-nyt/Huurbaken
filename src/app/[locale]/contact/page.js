@@ -5,6 +5,8 @@ import Container from "@/components/ui/Container";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/seo";
 
+export const instant = false;
+
 export async function generateMetadata({ params }) {
   const { locale } = await params;
   return buildMetadata({ locale, page: "contact", path: "/contact" });

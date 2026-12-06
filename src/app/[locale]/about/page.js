@@ -1,10 +1,14 @@
 import Image from "next/image";
 import ClosingCta from "@/components/home/ClosingCta";
 import PageHero from "@/components/layout/PageHero";
+import Annotation from "@/components/ui/Annotation";
+import Blueprint from "@/components/ui/Blueprint";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/seo";
+
+export const instant = false;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -36,6 +40,13 @@ export default async function AboutPage({ params }) {
                 className="object-cover"
               />
             </div>
+            <div className="mt-3 flex items-center justify-between gap-4 border-t border-forest/15 pt-3">
+              <Annotation
+                code={dict.annotations.codes.figure}
+                label={dict.annotations.propertyStudy}
+              />
+              <span className="spec text-forest/35">{dict.frames.typesB}</span>
+            </div>
           </div>
 
           <div className="lg:col-span-7 lg:pt-2">
@@ -59,11 +70,26 @@ export default async function AboutPage({ params }) {
         </Container>
       </section>
 
-      <section className="bg-forest py-16 text-ivory lg:py-24">
-        <Container className="grid gap-10 lg:grid-cols-12">
+      <section className="relative overflow-hidden border-y border-ivory/10 bg-forest-deep py-16 text-ivory lg:py-24">
+        <div
+          aria-hidden
+          className="grid-lines pointer-events-none absolute inset-0 opacity-20"
+        />
+        <Blueprint
+          variant="detail"
+          strokeWidth={0.8}
+          className="pointer-events-none absolute -right-24 top-0 hidden w-[34rem] text-ivory/[0.06] lg:block"
+        />
+        <Container className="relative grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="eyebrow text-terracotta">{page.hero.eyebrow}</p>
+            <p className="eyebrow eyebrow--light">{dict.sections.why}</p>
             <h2 className="display-2 mt-5 text-ivory">{page.ethics.title}</h2>
+            <Annotation
+              tone="light"
+              code={dict.annotations.codes.ethics}
+              label={dict.annotations.acquisition}
+              className="mt-6"
+            />
           </div>
           <ul className="lg:col-span-8">
             {page.ethics.points.map((point) => (
@@ -82,7 +108,7 @@ export default async function AboutPage({ params }) {
         </Container>
       </section>
 
-      <ClosingCta locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} index={null} />
     </>
   );
 }

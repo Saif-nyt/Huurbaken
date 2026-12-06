@@ -53,6 +53,12 @@ export const admin = {
       body: { status, ...(note ? { note } : {}) },
     });
   },
+  addNote(id, text) {
+    return apiFetch(`/api/admin/inquiries/${id}/notes`, {
+      method: "POST",
+      body: { text },
+    });
+  },
   remove(id, hard = false) {
     return apiFetch(`/api/admin/inquiries/${id}${hard ? "?hard=true" : ""}`, {
       method: "DELETE",

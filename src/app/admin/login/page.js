@@ -64,9 +64,9 @@ export default function AdminLoginPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-forest p-12 lg:flex">
-        <Logo priority />
+        <Logo priority className="h-10" />
         <div>
-          <p className="eyebrow text-terracotta">Internal access</p>
+          <p className="eyebrow text-terracotta-deep">Internal access</p>
           <h1 className="mt-4 max-w-sm font-serif text-3xl text-ivory">
             Property acquisition management.
           </h1>
@@ -79,7 +79,7 @@ export default function AdminLoginPage() {
       <div className="flex items-center justify-center bg-ivory px-6 py-16">
         <form onSubmit={handleSubmit} className="w-full max-w-sm">
           <div className="mb-8 lg:hidden">
-            <Logo variant="dark" priority />
+            <Logo variant="dark" priority className="h-9" />
           </div>
 
           <h2 className="text-2xl text-forest">Administrator sign in</h2>

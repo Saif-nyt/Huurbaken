@@ -51,6 +51,9 @@ const de = {
     open: "Menü öffnen",
     close: "Menü schließen",
     languageLabel: "Sprache wählen",
+    primaryLabel: "Hauptnavigation",
+    mobileLabel: "Mobile Navigation",
+    skip: "Zum Inhalt springen",
   },
 
   common: {
@@ -78,13 +81,35 @@ const de = {
     viewFaq: "Alle Fragen ansehen",
   },
 
+  annotations: {
+    propertyStudy: "Objektstudie",
+    residentialBerlin: "Wohnen / Berlin",
+    architecturalProfile: "Architektonisches Profil",
+    urbanResidential: "Städtisches Wohnen",
+    acquisition: "Huurbaken / Ankauf",
+    buildingTypology: "Gebäudetypologie",
+    propertyOverview: "Objektübersicht",
+    residentialTypologies: "Wohnungstypologien",
+    codes: {
+      site: "ORT / 01",
+      propertyType: "STUDIE / 01",
+      form: "FORMULAR / 01—06",
+      process: "ABLAUF / 01—04",
+      index: "VERZEICHNIS / 04",
+      sections: "ABSCHNITTE / 01—05",
+      figure: "ABB. 01",
+      ethics: "HALTUNG / 01",
+      chapter: "KAPITEL / 05",
+    },
+  },
+
   hero: {
     eyebrow: "Direktankauf von Immobilien",
-    title: "Immobilien verkaufen. Mit Klarheit weiterdenken.",
-    titleLines: ["Immobilien verkaufen.", "Mit Klarheit weiterdenken."],
-    text: "Wir prüfen Ihre Immobilie persönlich und begleiten Sie durch einen transparenten, diskreten Verkaufsprozess.",
+    title: "Ein bedachter Weg für Ihre Immobilie.",
+    titleLines: ["Ein bedachter Weg", "für Ihre Immobilie."],
+    text: "Wir prüfen Ihre Immobilie persönlich und begleiten Sie durch einen transparenten, diskreten Verkauf — direkt mit der erwerbenden Seite.",
     primary: "Immobilie anbieten",
-    secondary: "Unser Ablauf",
+    secondary: "Unsere Haltung entdecken",
     trust: ["Vertraulich", "Unverbindlich", "Persönlich"],
     caption: "Wohngebäude · Mehrfamilienhäuser · Renditeobjekte",
     scroll: "Scrollen",
@@ -93,15 +118,145 @@ const de = {
       "Modernes Wohngebäude mit klarer Fassadengliederung und ruhiger Linienführung",
   },
 
+  propertyGate: {
+    label: "Objektart",
+    eyebrow: "Beginnen Sie mit Ihrer Immobilie",
+    title: "Welche Art von Immobilie möchten Sie verkaufen?",
+    hint: "Wählen Sie eine Objektart — das Dossier öffnet sich mit Ihrer Auswahl.",
+    listLabel: "Objektart wählen",
+    select: "Auswählen",
+    options: {
+      apartment: {
+        name: "Wohnung",
+        description: "Einzelne Wohneinheit",
+      },
+      house: {
+        name: "Haus",
+        description: "Einfamilienhaus",
+      },
+      multi_family: {
+        name: "Mehrfamilienhaus",
+        description: "Mehrere Wohneinheiten",
+      },
+      mixed_use: {
+        name: "Mischnutzung",
+        description: "Wohn- und Gewerbenutzung",
+      },
+    },
+  },
+
+  propertyIndex: {
+    label: "Objektindex",
+    eyebrow: "Ein Index, kein Marktplatz",
+    title: "Die Gebäude, die wir betrachten.",
+    text: "Eine sorgfältige Übersicht der Wohnungstypologien, die Huurbaken prüft. Hier finden Sie keine Angebote, Preise oder Verfügbarkeiten — jede Immobilie wird einzeln bewertet.",
+    view: "Objekt-Dossier öffnen",
+    indexLabel: "Typologien",
+    note: "Dieser Index erklärt, welche Gebäude wir betrachten. Er zeigt keine verfügbaren Immobilien und verspricht keinen Ankauf.",
+    categories: {
+      apartment: {
+        name: "Einzelwohnungen",
+        description: "Einzelne Wohnungen in Wohngebäuden.",
+        detail:
+          "Ein Zuhause innerhalb eines bestehenden Gebäudes — ob selbst bewohnt, leer stehend oder vermietet.",
+      },
+      house: {
+        name: "Einfamilienhäuser",
+        description: "Wohnimmobilien für eine Familie.",
+        detail:
+          "Haus und Grundstück als eine Immobilie mit eigenem architektonischen Charakter.",
+      },
+      multi_family: {
+        name: "Mehrfamilienhäuser",
+        description: "Wohngebäude mit mehreren Einheiten.",
+        detail:
+          "Wohnhäuser mit mehreren Einheiten, betrachtet mit Vermietung und Zustand.",
+      },
+      mixed_use: {
+        name: "Mischnutzung",
+        description: "Gebäude mit Wohn- und Gewerbenutzung.",
+        detail:
+          "Ein Gebäude, in dem Wohnen und Arbeiten eine Adresse und eine architektonische Hülle teilen.",
+      },
+    },
+  },
+
+  story: {
+    label: "Architekturstudie",
+    eyebrow: "Eine bedachte Abfolge",
+    title: "Die Architektur eines besseren Abschlusses.",
+    text: "Kein Verkaufsgespräch, sondern eine kurze Studie darüber, wie aus einer ersten Beobachtung eine klare nächste Entscheidung wird.",
+    note: "Illustrative Architekturstudien. Es ist keine konkrete Immobilie und kein Ort dargestellt.",
+    figure: "ABB.",
+    chapterLabel: "Kapitel",
+    study: {
+      live: "Live-Studie",
+      titleA: "Objekt",
+      titleB: "Dossier.",
+      type: "Typ",
+      location: "Lage",
+      livingArea: "Wohnfläche",
+      yearBuilt: "Baujahr",
+      reference: "Referenz / bei Eingang",
+      studyCode: "Studie / 05",
+      nextChapter: "Nächstes Kapitel",
+      noObligation: "Unverbindlich",
+      visuals: {
+        elevation: "Studie / Aufriss",
+        detail: "Studie / Detail",
+        plan: "Studie / Grundriss",
+      },
+    },
+    chapters: [
+      {
+        code: "01",
+        label: "Die Immobilie",
+        title: "Das Gebäude steht am Anfang.",
+        text: "Wir beginnen mit dem, was da ist: Typologie, Adresse, Zustand und das Leben, das bereits im Gebäude stattfindet. Das Dossier schafft dafür den Raum.",
+        annotation: "Wohnen / Bestand",
+      },
+      {
+        code: "02",
+        label: "Die Haltung",
+        title: "Ein direktes Gespräch, kein Inserat.",
+        text: "Keine öffentliche Anzeige und keine anonyme Bieterrunde. Ein Eigentümer, eine Immobilie und eine direkte Linie zur erwerbenden Seite.",
+        annotation: "Huurbaken / Direktankauf",
+      },
+      {
+        code: "03",
+        label: "Der Ablauf",
+        title: "Vier Schritte. Ohne Druck.",
+        text: "Übermittlung, Ersteinschätzung, persönliches Gespräch und ein möglicher nächster Schritt. In jeder Phase entscheiden Sie.",
+        annotation: "Ankauf / Abfolge",
+      },
+      {
+        code: "04",
+        label: "Das Dossier",
+        title: "Ihre Immobilie, dokumentiert.",
+        text: "Lage, Substanz, Nutzung und Erwartung sammeln sich in einem lebenden Dokument. Die Vorschau ändert sich mit Ihrer Eingabe.",
+        annotation: "Dossier / Live-Studie",
+      },
+      {
+        code: "05",
+        label: "Der nächste Schritt",
+        title: "Eine klare Antwort, so oder so.",
+        text: "Passt die Immobilie, erklären wir, wie ein Direktankauf ablaufen könnte. Passt sie nicht, sagen wir es. Eine erste Anfrage verpflichtet zu nichts.",
+        annotation: "Nächster Schritt / Unverbindlich",
+      },
+    ],
+  },
+
   sections: {
     introduction: "Einführung",
     perspective: "Die Haltung",
+    propertyIndex: "Der Objektindex",
+    story: "Objektstudie",
     journey: "Der Ablauf",
     types: "Die Objekte",
     why: "Warum Huurbaken",
     dossier: "Das Dossier",
     faq: "Fragen",
-    closing: "Ihr nächster Schritt",
+    closing: "Der nächste Schritt",
   },
 
   frames: {
@@ -110,6 +265,7 @@ const de = {
     typesB: "Straße / Bestand",
     typesC: "Wohnung / Zeitgenössisch",
     dossier: "Dossier / Vorschau",
+    elevationScale: "Aufriss / 1:200",
     meta: "Berlin / Wohnen",
   },
 
@@ -185,16 +341,41 @@ const de = {
 
   process: {
     eyebrow: "Ablauf",
-    title: "In fünf Schritten zum Ergebnis",
-    text: "Der Ablauf ist bewusst einfach gehalten. Sie entscheiden nach jedem Schritt, ob Sie fortfahren möchten.",
+    title: "Ein klarer Weg, Schritt für Schritt.",
+    text: "Der Ablauf ist bewusst einfach gehalten. Jede Phase gibt Ihnen eine bedachte Antwort, bevor Sie entscheiden, ob Sie fortfahren.",
+    sequence: "Ankauf / Abfolge",
+    range: "Nr. 01—04",
     steps: [
-      { title: "Objektdaten übermitteln", text: "Sie füllen das Formular aus – auch ohne vorliegende Unterlagen." },
-      { title: "Erste Prüfung", text: "Wir sichten Ihre Angaben und prüfen die Immobilie anhand der verfügbaren Informationen." },
-      { title: "Persönliches Gespräch", text: "Bei Bedarf klären wir offene Fragen und vereinbaren eine Besichtigung." },
-      { title: "Mögliches Kaufangebot", text: "Ist das Objekt geeignet, erhalten Sie ein nachvollziehbares Angebot." },
-      { title: "Notarielle Abwicklung", text: "Einigen sich beide Seiten, folgen Kaufvertrag und Übergabe." },
+      {
+        n: "01",
+        title: "Immobilie übermitteln",
+        text: "Teilen Sie die grundlegenden Angaben zu Ihrer Immobilie.",
+        detail:
+          "Objektart, Adresse und alles, was Sie über das Gebäude wissen. Fotos sind willkommen, aber über die Basisdaten hinaus ist nichts verpflichtend.",
+      },
+      {
+        n: "02",
+        title: "Ersteinschätzung",
+        text: "Das Team prüft die übermittelten Informationen.",
+        detail:
+          "Wir gleichen die Immobilie mit unserem Ankaufsprofil ab und melden uns mit gezielten Fragen, falls etwas unklar ist.",
+      },
+      {
+        n: "03",
+        title: "Persönliches Gespräch",
+        text: "Sprechen Sie über die Immobilie und Ihre Erwartungen.",
+        detail:
+          "Ein direktes Gespräch über Zustand, Vermietung und Zeitpunkt — ohne Druck, während des Gesprächs entscheiden zu müssen.",
+      },
+      {
+        n: "04",
+        title: "Nächste Schritte",
+        text: "Prüfen Sie einen möglichen Direktankauf.",
+        detail:
+          "Passt die Immobilie, erklären wir, wie ein Ankauf ablaufen könnte. Passt sie nicht, sagen wir es klar.",
+      },
     ],
-    note: "Eine Anfrage führt nicht automatisch zu einem Kaufvertrag und begründet keinen Anspruch auf ein Angebot.",
+    note: "Nicht jede Immobilie wird geeignet sein. Eine Anfrage begründet keine Verkaufspflicht und keinen Anspruch auf ein Angebot.",
   },
 
   editorial: {
@@ -221,10 +402,10 @@ const de = {
 
   ctaBand: {
     eyebrow: "Ihre Immobilie",
-    title: "Bereit für eine erste Einschätzung?",
-    text: "Übermitteln Sie die Daten Ihrer Immobilie in wenigen Schritten. Die Anfrage ist vertraulich, kostenlos und unverbindlich.",
+    title: "Jede Immobilie hat ein nächstes Kapitel.",
+    text: "Lassen Sie uns gemeinsam herausfinden, was als Nächstes kommt.",
     primary: "Immobilie anbieten",
-    secondary: "Fragen ansehen",
+    secondary: "Häufige Fragen",
   },
 
   footer: {
@@ -519,11 +700,16 @@ const de = {
       location: "Standort",
       type: "Objektart",
       size: "Fläche",
+      constructionYear: "Baujahr",
       occupancy: "Nutzung",
       condition: "Zustand",
+      expectation: "Preisvorstellung",
       photos: "Fotografien",
       owner: "Eigentümer",
       units: "Einheiten",
+      overview: "Objektübersicht",
+      awaitingType: "Auswahl ausstehend",
+      scale: "Ansicht / Typologie",
     },
     hintOccupancy: "Auch vermietete Objekte sind willkommen.",
     hintUnknown: "Nicht bekannt? Lassen Sie das Feld einfach leer.",
@@ -547,13 +733,25 @@ const de = {
       },
     },
     success: {
-      title: "Ihre Anfrage ist eingegangen",
-      text: "Vielen Dank für Ihre Angaben. Wir prüfen Ihre Immobilie anhand der übermittelten Informationen und melden uns persönlich bei Ihnen.",
-      referenceLabel: "Ihre Referenz",
+      received: "Objekt-Dossier / eingegangen",
+      title: "Ihr Dossier liegt bei uns.",
+      text: "Vielen Dank für die ausführlichen Angaben. Wir prüfen die Immobilie anhand der übermittelten Informationen und melden uns persönlich bei Ihnen.",
+      referenceLabel: "Dossier-Referenz",
       referenceNote:
-        "Bitte notieren Sie sich diese Referenz für Rückfragen. Es handelt sich nicht um einen Vertrag oder eine Kaufzusage.",
+        "Bitte bewahren Sie diese Referenz für Rückfragen auf. Sie bestätigt den Eingang Ihrer Anfrage, nicht einen Vertrag oder eine Kaufzusage.",
       imagesNote:
-        "Ihre {count} hochgeladenen Fotos sind dieser Anfrage zugeordnet.",
+        "Ihre {count} hochgeladenen Fotos sind diesem Dossier zugeordnet.",
+      imagesNoteOne:
+        "Ihr hochgeladenes Foto ist diesem Dossier zugeordnet.",
+      nextTitle: "Wie es weitergeht",
+      nextSteps: [
+        "Wir prüfen Ihr Dossier und die übermittelten Objektinformationen.",
+        "Falls etwas unklar ist, melden wir uns direkt mit einer gezielten Frage.",
+        "Passt die Immobilie zu unserem Ankaufsprofil, besprechen wir einen möglichen nächsten Schritt. Wenn nicht, sagen wir es klar.",
+      ],
+      document: "Objekt-Dossier / Huurbaken",
+      statusLabel: "Status",
+      status: "Eingegangen",
       newRequest: "Weitere Immobilie anbieten",
       toHome: "Zur Startseite",
     },
@@ -564,6 +762,9 @@ const de = {
       phone: "Bitte geben Sie eine gültige Telefonnummer an.",
       postalCode: "Bitte geben Sie eine gültige Postleitzahl an.",
       number: "Bitte geben Sie eine Zahl an.",
+      nonNegative: "Bitte geben Sie einen Wert von 0 oder mehr an.",
+      wholeNumber: "Bitte geben Sie eine ganze Zahl von 0 oder mehr an.",
+      year: "Bitte geben Sie ein Jahr zwischen 1500 und 2100 an.",
       privacy: "Bitte bestätigen Sie die Datenschutzbestimmungen.",
       summary: "Bitte prüfen Sie die markierten Felder.",
     },
@@ -624,6 +825,7 @@ const de = {
       negotiation: "Verhandlung",
       purchased: "Erworben",
       rejected: "Abgelehnt",
+      on_hold: "Zurückgestellt",
       archived: "Archiviert",
     },
   },

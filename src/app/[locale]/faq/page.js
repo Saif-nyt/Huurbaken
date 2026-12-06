@@ -6,6 +6,8 @@ import Container from "@/components/ui/Container";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/seo";
 
+export const instant = false;
+
 export async function generateMetadata({ params }) {
   const { locale } = await params;
   return buildMetadata({ locale, page: "faq", path: "/faq" });
@@ -28,7 +30,10 @@ export default async function FaqPage({ params }) {
         <Container className="grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-3">
             <div className="lg:sticky lg:top-28">
-              <p className="text-sm leading-relaxed text-muted">
+              <h2 className="font-serif text-2xl leading-tight text-forest">
+                {dict.faqPreview.title}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
                 {dict.faqPreview.text}
               </p>
               <Link
@@ -45,7 +50,7 @@ export default async function FaqPage({ params }) {
         </Container>
       </section>
 
-      <ClosingCta locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} index={null} />
     </>
   );
 }

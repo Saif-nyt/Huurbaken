@@ -2,49 +2,186 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import Blueprint from "@/components/ui/Blueprint";
 import Button from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Logo from "./Logo";
 
 /**
- * Overlay header: it sits transparently on top of the dark hero (and the dark
- * page heroes) and settles into a warm alabaster surface once the visitor
- * scrolls. Every route begins on a forest surface, so the light wordmark and
- * ivory navigation are always readable in the resting state.
+ * Overlay header.
+ *
+ * The bar is deliberately transparent at every scroll position and sits above
+ * the hero, so the photography begins behind it and the first viewport is not
+ * pushed down. Because the page beneath changes from forest to alabaster and
+ * back, the wordmark and navigation adapt to the surface at the probe line
+ * instead of the bar ever gaining a solid background. A rAF-throttled scroll
+ * listener keeps that switch smooth.
+ *
+ * Sections can declare data-header-tone="light" (for dark surfaces such as the
+ * hero and forest bands) or "dark" (for light surfaces); unmarked sections are
+ * measured from their painted background colour.
  */
+function parseColor(value) {
+  const match = value?.match(/^rgba?\(([^)]+)\)$/i);
+  if (!match) return null;
+  const parts = match[1]
+    .split(/[\s,/]+/)
+    .filter(Boolean)
+    .map(Number);
+  if (parts.length < 3 || parts.some(Number.isNaN)) return null;
+  return {
+    r: parts[0],
+    g: parts[1],
+    b: parts[2],
+    a: parts[3] ?? 1,
+  };
+}
+
+/**
+ * Read the surface directly under the middle of the header. Explicit section
+ * annotations win; otherwise walk up from the topmost element to the first
+ * painted background and use its luminance. Returns "light" when the header
+ * content needs to be light.
+ */
+function readSurfaceTone(header) {
+  if (!header || typeof document === "undefined") return "light";
+  const height = header.getBoundingClientRect().height || 64;
+  const x = Math.round(window.innerWidth / 2);
+  const y = Math.max(1, Math.round(height / 2));
+  const stack = document.elementsFromPoint(x, y);
+
+  for (const element of stack) {
+    if (header.contains(element)) continue;
+
+    const marked = element.closest("[data-header-tone]");
+    if (marked) {
+      return marked.getAttribute("data-header-tone") === "light"
+        ? "light"
+        : "dark";
+    }
+
+    let node = element;
+    while (node) {
+      const color = parseColor(getComputedStyle(node).backgroundColor);
+      if (color && color.a >= 0.4) {
+        const luminance =
+          (0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b) / 255;
+        return luminance < 0.46 ? "light" : "dark";
+      }
+      node = node.parentElement;
+    }
+    return "light";
+  }
+
+  return "light";
+}
+
 export default function Header({ locale, nav }) {
   const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(true);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+  const panelRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
-    onScroll();
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 8);
+      setOverDark(readSurfaceTone(headerRef.current) === "light");
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+
+    read();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
+  // A route change always begins at the top with a transparent header.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    const frame = requestAnimationFrame(() => {
+      setOpen(false);
+      setScrolled(window.scrollY > 8);
+      setOverDark(readSurfaceTone(headerRef.current) === "light");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const panel = panelRef.current;
+    const firstLink = panel?.querySelector('a[href], button:not([disabled])');
+    const focusTimer = window.setTimeout(
+      () => firstLink?.focus({ preventScroll: true }),
+      180,
+    );
+
+    const panelFocusables = () =>
+      Array.from(
+        panel?.querySelectorAll(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      // The toggle is part of the dialog surface even though it sits in the
+      // bar. Keeping it in the cycle gives the panel a real close control
+      // without letting focus wander into the covered page behind it.
+      const focusables = [toggleRef.current, ...panelFocusables()].filter(
+        Boolean,
+      );
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (!focusables.includes(active)) {
+        event.preventDefault();
+        firstLink?.focus({ preventScroll: true });
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
     };
   }, [open]);
 
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // While the mobile panel is open the bar must stay transparent so the dark
-  // panel reads as one surface.
-  const solid = scrolled && !open;
-  const onDark = !solid;
+  // Keep the bar transparent while the dark mobile panel is open so the two
+  // surfaces read as one uninterrupted field of forest green.
+  const onDark = open || overDark;
   const compact = scrolled;
 
   const links = [
@@ -60,39 +197,46 @@ export default function Header({ locale, nav }) {
 
   return (
     <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-out",
-        solid
-          ? "border-forest/10 bg-alabaster shadow-header"
-          : "border-transparent bg-transparent",
-      )}
+      ref={headerRef}
+      data-scrolled={compact ? "true" : "false"}
+      data-tone={onDark ? "light" : "dark"}
+      className="fixed inset-x-0 top-0 z-50 bg-transparent"
     >
+      <div
+        aria-hidden
+        data-tone={onDark ? "light" : "dark"}
+        className="header-glass"
+      />
+      <a href={`#main-content-${locale}`} className="skip-link">
+        {nav.skip}
+      </a>
+
       <div
         className={cn(
           "container-page relative z-50 grid grid-cols-[1fr_auto] items-center gap-4 transition-[height] duration-500 ease-out lg:grid-cols-[auto_1fr_auto] lg:gap-8",
-          compact ? "h-16 lg:h-[4.5rem]" : "h-[4.75rem] lg:h-[5.75rem]",
+          compact ? "h-16 lg:h-[4.25rem]" : "h-16 lg:h-20",
         )}
       >
         <Link
           href={`/${locale}`}
-          className="flex shrink-0 items-center"
+          className="flex min-h-11 w-fit shrink-0 items-center"
           aria-label="Huurbaken"
         >
           <Logo
             variant={onDark ? "light" : "dark"}
             priority
             className={cn(
-              "transition-[width] duration-500 ease-out",
+              "transition-[height] duration-500 ease-out",
               compact
-                ? "w-[142px] sm:w-[162px]"
-                : "w-[162px] sm:w-[186px] lg:w-[214px]",
+                ? "h-7 sm:h-8 lg:h-8 xl:h-9"
+                : "h-8 sm:h-9 lg:h-9 xl:h-10",
             )}
           />
         </Link>
 
         <nav
-          className="hidden items-center justify-center gap-9 lg:flex"
-          aria-label="Primary"
+          className="hidden items-center justify-center gap-7 lg:flex xl:gap-9"
+          aria-label={nav.primaryLabel}
         >
           {links.map((link) => {
             const active = isActive(link.href);
@@ -102,14 +246,14 @@ export default function Header({ locale, nav }) {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-2 text-[0.82rem] tracking-[0.02em] transition-colors duration-300",
+                  "group relative py-2 text-[0.8rem] tracking-[0.01em] transition-colors duration-300",
                   onDark
                     ? active
                       ? "text-ivory"
-                      : "text-ivory/65 hover:text-ivory"
+                      : "text-ivory/75 hover:text-ivory"
                     : active
                       ? "text-forest"
-                      : "text-forest/60 hover:text-forest",
+                      : "text-forest/70 hover:text-forest",
                 )}
               >
                 {link.label}
@@ -117,7 +261,7 @@ export default function Header({ locale, nav }) {
                   aria-hidden
                   className={cn(
                     "absolute inset-x-0 -bottom-px h-px origin-left bg-terracotta transition-transform duration-300 ease-out",
-                    active ? "scale-x-100" : "scale-x-0",
+                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                   )}
                 />
               </Link>
@@ -144,33 +288,34 @@ export default function Header({ locale, nav }) {
           </div>
 
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
-            aria-controls="mobile-menu"
+            aria-controls={`mobile-menu-${locale}`}
             aria-label={open ? nav.close : nav.open}
             className={cn(
-              "relative z-50 flex h-11 w-11 items-center justify-center transition-colors duration-300 lg:hidden",
+              "relative z-50 -mr-1 flex h-11 w-11 items-center justify-center transition-colors duration-300 lg:hidden",
               onDark ? "text-ivory" : "text-forest",
             )}
           >
             <span className="sr-only">{open ? nav.close : nav.open}</span>
-            <span aria-hidden className="relative block h-3.5 w-7">
+            <span aria-hidden className="relative block h-3.5 w-6">
               <span
                 className={cn(
-                  "absolute left-0 top-0 h-px w-7 bg-current transition-transform duration-300 ease-out",
+                  "absolute left-0 top-0 h-px w-6 bg-current transition-transform duration-300 ease-out",
                   open && "translate-y-[6.5px] rotate-45",
                 )}
               />
               <span
                 className={cn(
-                  "absolute left-0 top-1/2 h-px w-7 -translate-y-1/2 bg-current transition-opacity duration-200",
+                  "absolute left-0 top-1/2 h-px w-6 -translate-y-1/2 bg-current transition-opacity duration-200",
                   open && "opacity-0",
                 )}
               />
               <span
                 className={cn(
-                  "absolute bottom-0 left-0 h-px w-7 bg-current transition-transform duration-300 ease-out",
+                  "absolute bottom-0 left-0 h-px w-6 bg-current transition-transform duration-300 ease-out",
                   open && "-translate-y-[6.5px] -rotate-45",
                 )}
               />
@@ -181,19 +326,35 @@ export default function Header({ locale, nav }) {
 
       {/* Mobile panel */}
       <div
-        id="mobile-menu"
+        ref={panelRef}
+        id={`mobile-menu-${locale}`}
+        role="dialog"
+        aria-modal={open ? "true" : undefined}
         aria-hidden={!open}
+        aria-label={nav.mobileLabel}
         className={cn(
-          "fixed inset-0 z-40 flex flex-col bg-forest px-6 pb-12 pt-24 text-ivory transition-[opacity,visibility] duration-500 ease-out lg:hidden",
+          "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-forest-deep px-6 pb-10 pt-[calc(var(--header-h)+1.25rem)] text-ivory transition-[opacity,visibility] duration-500 ease-out lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
         <div
           aria-hidden
-          className="grid-lines pointer-events-none absolute inset-0 opacity-30"
+          className="grid-lines pointer-events-none absolute inset-0 opacity-25"
+        />
+        <Blueprint
+          variant="elevation"
+          strokeWidth={0.8}
+          className="pointer-events-none absolute -right-16 bottom-24 w-72 text-ivory/10"
         />
 
-        <nav className="relative flex flex-col" aria-label="Mobile">
+        <div className="relative flex items-center justify-between border-t border-ivory/15 pt-3">
+          <span className="spec text-ivory/40">Menu</span>
+          <span className="spec text-ivory/40">
+            {String(links.length).padStart(2, "0")} sections
+          </span>
+        </div>
+
+        <nav className="relative mt-3 flex flex-col" aria-label={nav.mobileLabel}>
           {links.map((link, index) => {
             const active = isActive(link.href);
             return (
@@ -201,18 +362,18 @@ export default function Header({ locale, nav }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                style={{ transitionDelay: open ? `${90 + index * 45}ms` : "0ms" }}
+                style={{ transitionDelay: open ? `${80 + index * 40}ms` : "0ms" }}
                 className={cn(
-                  "flex items-baseline gap-5 border-b border-ivory/10 py-5 font-serif text-[1.75rem] transition-all duration-500 ease-out",
+                  "flex items-baseline gap-5 border-b border-ivory/12 py-5 font-serif text-[1.85rem] leading-tight transition-all duration-500 ease-out",
                   open
                     ? "translate-y-0 opacity-100"
-                    : "translate-y-4 opacity-0",
+                    : "translate-y-3 opacity-0",
                 )}
               >
                 <span
                   className={cn(
                     "font-sans text-[0.6rem] font-semibold tracking-[0.24em]",
-                    active ? "text-terracotta" : "text-ivory/35",
+                    active ? "text-terracotta-light" : "text-ivory/55",
                   )}
                 >
                   {String(index + 1).padStart(2, "0")}
@@ -226,10 +387,10 @@ export default function Header({ locale, nav }) {
         </nav>
 
         <div
-          style={{ transitionDelay: open ? "340ms" : "0ms" }}
+          style={{ transitionDelay: open ? "320ms" : "0ms" }}
           className={cn(
-            "relative mt-auto flex flex-col gap-7 pt-10 transition-all duration-500 ease-out",
-            open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
+            "relative mt-auto flex flex-col gap-6 pt-9 transition-all duration-500 ease-out",
+            open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
           )}
         >
           <Button
@@ -239,6 +400,12 @@ export default function Header({ locale, nav }) {
             onClick={() => setOpen(false)}
           >
             {nav.cta}
+            <span
+              aria-hidden
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            >
+              →
+            </span>
           </Button>
           <LanguageSwitcher
             locale={locale}

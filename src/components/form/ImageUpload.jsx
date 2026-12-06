@@ -57,7 +57,7 @@ export default function ImageUpload({ images, onAdd, onRemove, error, dict }) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "mt-5 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[2px] border border-dashed px-6 py-10 text-center transition-colors",
+          "mt-5 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[2px] border border-dashed px-6 py-10 text-center transition-colors focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/25",
           dragging
             ? "border-terracotta bg-terracotta/5"
             : "border-forest/25 bg-alabaster hover:border-terracotta/60 hover:bg-white",
@@ -120,7 +120,7 @@ export default function ImageUpload({ images, onAdd, onRemove, error, dict }) {
                 type="button"
                 onClick={() => onRemove(image.id)}
                 aria-label={`${t.remove}: ${image.name}`}
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-forest/85 text-ivory transition-colors hover:bg-terracotta"
+                className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-forest/85 text-ivory transition-colors hover:bg-terracotta sm:h-9 sm:w-9"
               >
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                   <path

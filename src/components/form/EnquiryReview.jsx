@@ -32,7 +32,7 @@ function ReviewSection({ title, step, edit, onEdit, children }) {
         <button
           type="button"
           onClick={() => onEdit?.(step)}
-          className="spec text-terracotta-deep transition-colors hover:text-terracotta"
+          className="spec text-terracotta-deep transition-colors hover:text-forest"
         >
           {edit}
         </button>

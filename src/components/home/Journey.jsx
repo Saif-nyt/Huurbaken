@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Blueprint from "@/components/ui/Blueprint";
 import Container from "@/components/ui/Container";
+import Reveal from "@/components/ui/Reveal";
 import SectionIndex from "@/components/ui/SectionIndex";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,9 @@ import { cn } from "@/lib/utils";
  * 03 / The acquisition journey — an interactive timeline. Selecting a step
  * updates the technical panel on the right; on small screens the selected
  * step's text expands in place, so the whole journey stays readable.
+ *
+ * Third numbered section: 01 property type, 02 the approach, 03 the process,
+ * 04 architectural study, and so on up to 09 the next chapter.
  */
 export default function Journey({ dict }) {
   const process = dict.process;
@@ -33,7 +37,7 @@ export default function Journey({ dict }) {
         />
 
         <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <ol className="border-t border-ivory/15 lg:col-span-7">
+          <Reveal as="ol" className="border-t border-ivory/15 lg:col-span-7">
             {process.steps.map((step, index) => {
               const isActive = index === active;
               return (
@@ -90,7 +94,7 @@ export default function Journey({ dict }) {
                 </li>
               );
             })}
-          </ol>
+          </Reveal>
 
           <div className="mx-auto mt-4 w-full max-w-[17rem] lg:hidden">
             <Blueprint

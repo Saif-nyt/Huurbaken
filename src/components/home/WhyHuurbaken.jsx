@@ -3,14 +3,17 @@ import Reveal from "@/components/ui/Reveal";
 import SectionIndex from "@/components/ui/SectionIndex";
 
 /**
- * 05 / Why Huurbaken — purely typographic. Large outlined numerals, hairline
+ * 06 / Why Huurbaken — purely typographic. Large outlined numerals, hairline
  * rules and a single column of reasons. Deliberately no cards or icons.
  */
 export default function WhyHuurbaken({ dict }) {
   const why = dict.why;
 
   return (
-    <section className="bg-alabaster py-20 lg:py-28">
+    <section
+      data-header-tone="dark"
+      className="bg-alabaster py-20 lg:py-28"
+    >
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">

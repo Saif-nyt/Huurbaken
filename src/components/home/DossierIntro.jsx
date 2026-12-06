@@ -1,3 +1,4 @@
+import Annotation from "@/components/ui/Annotation";
 import Blueprint from "@/components/ui/Blueprint";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
@@ -6,7 +7,7 @@ import DossierPreview from "@/components/form/DossierPreview";
 import { getInitialValues } from "@/lib/enquiry";
 
 /**
- * 06 / The Property Dossier — introduces the six-step flow with a real,
+ * 07 / The Property Dossier — introduces the six-step flow with a real,
  * non-interactive instance of the live document. The same component powers the
  * preview on the sell-property page, so the promise matches the product.
  */
@@ -14,7 +15,10 @@ export default function DossierIntro({ locale, dict }) {
   const dossier = dict.dossier;
 
   return (
-    <section className="relative overflow-hidden border-y border-forest/10 bg-white py-20 lg:py-28">
+    <section
+      data-header-tone="dark"
+      className="relative overflow-hidden border-y border-forest/10 bg-white py-20 lg:py-28"
+    >
       <Container className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-6">
           <SectionIndex
@@ -68,11 +72,16 @@ export default function DossierIntro({ locale, dict }) {
             <DossierPreview
               values={getInitialValues(locale)}
               dict={dict}
+              locale={locale}
               className="relative"
             />
-            <p className="spec mt-3 text-right text-muted/60">
-              {dict.frames.dossier}
-            </p>
+            <div className="mt-3 flex items-center justify-between gap-4">
+              <Annotation
+                code={dict.annotations.codes.form}
+                label={dict.annotations.propertyOverview}
+              />
+              <span className="spec text-muted/60">{dict.frames.dossier}</span>
+            </div>
           </div>
         </div>
       </Container>

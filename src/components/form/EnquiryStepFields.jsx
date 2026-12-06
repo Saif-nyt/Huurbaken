@@ -27,7 +27,7 @@ function TypeCards({ values, errors, onChange, dict }) {
     <fieldset className="sm:col-span-2">
       <legend className="text-[0.82rem] font-semibold text-forest">
         {dict.sell.fields.propertyType}
-        <span aria-hidden className="ml-1 text-terracotta">
+        <span aria-hidden className="ml-1 text-terracotta-deep">
           *
         </span>
       </legend>

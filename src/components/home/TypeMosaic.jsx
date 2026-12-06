@@ -4,9 +4,12 @@ import Reveal from "@/components/ui/Reveal";
 import SectionIndex from "@/components/ui/SectionIndex";
 
 /**
- * 04 / The property — an asymmetric image mosaic with editorial captions,
+ * 03 / The property — an asymmetric image mosaic with editorial captions,
  * followed by a compact register of the property types we assess. The images
  * are treated as surveyed studies, not decoration.
+ *
+ * Restored from the previous committed implementation (9e28019) at the
+ * request of the client. Only the section numeral follows the current order.
  */
 export default function TypeMosaic({ dict }) {
   const types = dict.types;
@@ -15,7 +18,7 @@ export default function TypeMosaic({ dict }) {
     <section className="border-y border-forest/10 bg-stone py-20 lg:py-28">
       <Container>
         <SectionIndex
-          index="04"
+          index="03"
           label={dict.sections.types}
           title={types.title}
           text={types.text}

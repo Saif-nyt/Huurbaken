@@ -13,7 +13,10 @@ export default function Perspective({ dict }) {
   const editorial = dict.editorial;
 
   return (
-    <section className="bg-alabaster py-20 lg:py-28">
+    <section
+      data-header-tone="dark"
+      className="bg-alabaster py-20 lg:py-28"
+    >
       <Container>
         <SectionIndex
           index="02"

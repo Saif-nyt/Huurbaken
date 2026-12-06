@@ -1,41 +1,39 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
+// Intrinsic geometry of the supplied SVG identity. Both the primary and the
+// reversed wordmark share this 900:160 viewBox.
+const WORDMARK_WIDTH = 900;
+const WORDMARK_HEIGHT = 160;
+
 /**
- * Huurbaken wordmark.
+ * Huurbaken wordmark — the supplied SVG identity, used unmodified.
  *
- * variant="light" is the ivory wordmark for dark backgrounds (transparent
- * header, hero, footer). variant="dark" is the forest wordmark for light
- * surfaces (scrolled header, admin).
- *
- * The PNG keeps a small margin inside its canvas, so widths rather than crops
- * control its optical size. `className` fully owns the rendered width — pass a
- * responsive set of utilities from the call site.
- *
- * `priority` marks the wordmark as above the fold so it loads immediately.
- * Next 16 deprecated the `priority` prop on next/image, so this maps to
- * `loading="eager"` instead of the removed attribute.
+ * variant="light" is the ivory artwork for forest or photographic surfaces;
+ * variant="dark" is the forest artwork for alabaster surfaces. The intrinsic
+ * width/height plus w-auto means callers only set a height, so the mark can
+ * never be stretched, cropped or independently resized. SVG bytes are served
+ * unoptimized so the original curves and typography stay crisp.
  */
 export default function Logo({
   variant = "light",
   className,
   priority = false,
-  sizes = "(max-width: 1024px) 190px, 240px",
 }) {
   const src =
     variant === "dark"
-      ? "/brand/huurbaken-logo-dark.png"
-      : "/brand/huurbaken-logo.png";
+      ? "/brand/huurbaken-logo.svg"
+      : "/brand/huurbaken-logo-white.svg";
 
   return (
     <Image
       src={src}
       alt="Huurbaken"
-      width={800}
-      height={274}
-      loading={priority ? "eager" : "lazy"}
-      sizes={sizes}
-      className={cn("h-auto", className ?? "w-[152px] sm:w-[176px]")}
+      width={WORDMARK_WIDTH}
+      height={WORDMARK_HEIGHT}
+      priority={priority}
+      unoptimized
+      className={cn("block w-auto max-w-full shrink-0", className ?? "h-9")}
     />
   );
 }

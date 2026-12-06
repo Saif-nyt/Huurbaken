@@ -78,26 +78,26 @@ export function validateStep(step, values, messages) {
       values.units !== "" &&
       (!Number.isInteger(Number(values.units)) || Number(values.units) < 0)
     ) {
-      errors.units = messages.number;
+      errors.units = messages.wholeNumber;
     }
 
     for (const key of ["livingArea", "plotArea"]) {
       if (values[key] !== "" && !isPositiveNumber(values[key])) {
-        errors[key] = messages.number;
+        errors[key] = messages.nonNegative;
       }
     }
 
     if (values.constructionYear !== "") {
       const year = Number(values.constructionYear);
       if (!Number.isInteger(year) || year < 1500 || year > 2100) {
-        errors.constructionYear = messages.number;
+        errors.constructionYear = messages.year;
       }
     }
   }
 
   if (step === 2) {
     if (values.price !== "" && !isPositiveNumber(values.price)) {
-      errors.price = messages.number;
+      errors.price = messages.nonNegative;
     }
   }
 

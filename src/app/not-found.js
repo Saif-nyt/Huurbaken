@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-forest px-6 py-20 text-center text-ivory">
       <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative">
-        <p className="eyebrow justify-center text-terracotta">404</p>
+        <p className="eyebrow justify-center text-terracotta-deep">404</p>
         <h1 className="display-2 mt-5 text-ivory">Seite nicht gefunden</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/70">
           Die angeforderte Seite existiert nicht oder wurde verschoben.

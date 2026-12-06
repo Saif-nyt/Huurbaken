@@ -3,11 +3,11 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import en from "@/i18n/dictionaries/en";
 import { API_BASE } from "@/lib/api";
-import { STATUSES } from "@/lib/constants";
+import { STATUSES, statusLabel } from "@/lib/constants";
 import { admin } from "@/lib/services";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
@@ -27,17 +27,56 @@ function imageSrc(inquiryId, imageId) {
 }
 
 function Lightbox({ images, index, onClose, onNavigate, inquiryId }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+
   useEffect(() => {
-    function onKey(event) {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") onNavigate(index - 1);
-      if (event.key === "ArrowRight") onNavigate(index + 1);
-    }
-    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    const trigger = document.activeElement;
     document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        onNavigate(index - 1);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        onNavigate(index + 1);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusables = Array.from(
+        dialogRef.current?.querySelectorAll(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
   }, [index, onClose, onNavigate]);
 
@@ -46,6 +85,7 @@ function Lightbox({ images, index, onClose, onNavigate, inquiryId }) {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Property photograph"
@@ -57,6 +97,7 @@ function Lightbox({ images, index, onClose, onNavigate, inquiryId }) {
           {index + 1} / {images.length}
         </p>
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close preview"
@@ -140,12 +181,20 @@ export default function InquiryDetailView() {
 
   const [result, setResult] = useState({ status: "loading" });
   const [statusDraft, setStatusDraft] = useState("new");
-  const [noteDraft, setNoteDraft] = useState("");
+  const [statusNote, setStatusNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [newNote, setNewNote] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteError, setNoteError] = useState("");
+  const [noteNotice, setNoteNotice] = useState("");
   const [confirmAction, setConfirmAction] = useState(null);
+  const [confirmStatus, setConfirmStatus] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [loaded, setLoaded] = useState({});
+  const confirmDialogRef = useRef(null);
+  const confirmTriggerRef = useRef(null);
 
   useEffect(() => {
     if (!id) return undefined;
@@ -169,29 +218,119 @@ export default function InquiryDetailView() {
     };
   }, [id]);
 
-  async function saveStatus() {
+  // The displayed status only ever changes from the server response, so a
+  // failed save leaves the previous status in place.
+  async function performSave() {
     setSaving(true);
     setActionError("");
+    setNotice("");
     try {
       const response = await admin.updateStatus(
         id,
         statusDraft,
-        noteDraft.trim() || undefined,
+        statusNote.trim() || undefined,
       );
       setResult({ status: "ready", inquiry: response.data.inquiry });
-      setNoteDraft("");
+      setStatusDraft(response.data.inquiry.status);
+      setStatusNote("");
+      setNotice(
+        `Status saved: ${statusLabel(response.data.inquiry.status)}.`,
+      );
+      setConfirmStatus(false);
     } catch (error) {
-      setActionError(error.message);
+      setActionError(error.message || "Status could not be saved.");
     } finally {
       setSaving(false);
     }
   }
 
+  function requestSave() {
+    const inquiry = result.status === "ready" ? result.inquiry : null;
+    if (!inquiry || saving || statusDraft === inquiry.status) return;
+    const consequential =
+      (statusDraft === "purchased" || statusDraft === "rejected") &&
+      statusDraft !== inquiry.status;
+    if (consequential) {
+      setConfirmStatus(true);
+      return;
+    }
+    performSave();
+  }
+
+  async function submitNote() {
+    const text = newNote.trim();
+    if (!text) {
+      setNoteError("Write a note before saving.");
+      return;
+    }
+    setNoteSaving(true);
+    setNoteError("");
+    setNoteNotice("");
+    try {
+      const response = await admin.addNote(id, text);
+      setResult({ status: "ready", inquiry: response.data.inquiry });
+      setNewNote("");
+      setNoteNotice("Note added.");
+    } catch (error) {
+      setNoteError(error.message || "The note could not be saved.");
+    } finally {
+      setNoteSaving(false);
+    }
+  }
+
+  function closeConfirm() {
+    setConfirmAction(null);
+    requestAnimationFrame(() => confirmTriggerRef.current?.focus());
+  }
+
+  function openConfirm(action, trigger) {
+    confirmTriggerRef.current = trigger;
+    setConfirmAction(action);
+  }
+
+  useEffect(() => {
+    if (!confirmAction) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeConfirm();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusables = Array.from(
+        confirmDialogRef.current?.querySelectorAll(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [confirmAction]);
+
   async function runConfirmedAction() {
     setSaving(true);
     setActionError("");
     try {
-      await admin.remove(id, confirmAction === "delete");
+      await admin.remove(id, true);
       router.push("/admin/inquiries");
     } catch (error) {
       setActionError(error.message);
@@ -225,6 +364,14 @@ export default function InquiryDetailView() {
   const inquiry = result.inquiry;
   const images = inquiry.images ?? [];
   const typeLabel = (group, value) => en.options[group]?.[value] ?? value;
+  const history = [...(inquiry.statusHistory ?? [])].sort(
+    (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+  );
+  const internalNotes = (inquiry.notes ?? []).filter(
+    (note) => note.kind !== "status",
+  );
+  const lastUpdated = inquiry.updatedAt ?? inquiry.createdAt;
+  const statusChanged = statusDraft !== inquiry.status;
 
   return (
     <div>
@@ -415,61 +562,121 @@ export default function InquiryDetailView() {
             />
           </dl>
 
-          <h2 className="mt-10 text-lg text-forest">Activity timeline</h2>
-          <ol className="mt-4 border-l border-forest/15">
-            <li className="relative pb-5 pl-5">
-              <span className="absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-terracotta" />
-              <p className="text-sm text-forest">Enquiry submitted</p>
-              <p className="mt-0.5 text-xs text-muted">
-                {formatDateTime(inquiry.createdAt, "en")}
-                {inquiry.language ? ` · ${inquiry.language.toUpperCase()}` : ""}
-              </p>
-            </li>
-            {(inquiry.notes ?? []).map((note, index) => (
-              <li key={index} className="relative pb-5 pl-5">
-                <span
-                  className={
-                    note.kind === "status"
-                      ? "absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-terracotta"
-                      : "absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-forest/40"
-                  }
-                />
-                {note.kind === "status" && (
-                  <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-terracotta-deep">
-                    Status
+          <h2 className="mt-10 text-lg text-forest">Status history</h2>
+          {history.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">
+              No status changes recorded yet. Every later change is stored here
+              with the administrator responsible and a timestamp.
+            </p>
+          ) : (
+            <ol className="mt-4 border-l border-forest/15">
+              {history.map((entry, index) => (
+                <li
+                  key={`${entry.createdAt}-${index}`}
+                  className="relative pb-5 pl-5"
+                >
+                  <span className="absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-terracotta" />
+                  <p className="text-sm text-forest">
+                    <span className="text-muted">
+                      {statusLabel(entry.previousStatus)}
+                    </span>
+                    <span aria-hidden className="px-1.5 text-muted">
+                      →
+                    </span>
+                    <span className="font-medium">
+                      {statusLabel(entry.newStatus)}
+                    </span>
                   </p>
-                )}
-                <p className="text-sm text-forest">{note.text}</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {note.authorEmail ? `${note.authorEmail} · ` : ""}
-                  {formatDateTime(note.createdAt, "en")}
-                </p>
-              </li>
-            ))}
-            {inquiry.updatedAt &&
-              inquiry.updatedAt !== inquiry.createdAt && (
-                <li className="relative pl-5">
-                  <span className="absolute -left-[3.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-forest/25" />
-                  <p className="text-sm text-muted">Last updated</p>
+                  {entry.note && (
+                    <p className="mt-1 text-sm text-forest/80">{entry.note}</p>
+                  )}
                   <p className="mt-0.5 text-xs text-muted">
-                    {formatDateTime(inquiry.updatedAt, "en")}
+                    {entry.changedByEmail || entry.changedBy || "Administrator"}
+                    {" · "}
+                    {formatDateTime(entry.createdAt, "en")}
                   </p>
                 </li>
-              )}
-          </ol>
+              ))}
+            </ol>
+          )}
+
+          <h2 className="mt-10 text-lg text-forest">Internal notes</h2>
+          {internalNotes.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">
+              No internal notes yet. Notes are visible to administrators only.
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {internalNotes.map((note, index) => (
+                <li
+                  key={note._id ?? `${note.createdAt}-${index}`}
+                  className="border border-forest/10 bg-white p-4"
+                >
+                  <p className="whitespace-pre-line text-sm text-forest">
+                    {note.text}
+                  </p>
+                  <p className="mt-2 text-xs text-muted">
+                    {note.authorEmail || "Administrator"}
+                    {" · "}
+                    {formatDateTime(note.createdAt, "en")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <label
+            htmlFor="new-note"
+            className="mt-5 block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted"
+          >
+            Add internal note
+          </label>
+          <textarea
+            id="new-note"
+            value={newNote}
+            onChange={(event) => setNewNote(event.target.value)}
+            rows={3}
+            maxLength={1000}
+            className="mt-1 w-full rounded-[2px] border border-forest/15 bg-white px-3 py-2 text-sm focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/15"
+          />
+          {noteError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {noteError}
+            </p>
+          )}
+          {noteNotice && (
+            <p role="status" className="mt-2 text-sm text-forest">
+              {noteNotice}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={submitNote}
+            disabled={noteSaving}
+            className="mt-3 h-10 rounded-[2px] border border-forest/20 px-4 text-sm text-forest transition-colors hover:bg-forest hover:text-ivory disabled:opacity-50"
+          >
+            {noteSaving ? "Saving note…" : "Save note"}
+          </button>
         </section>
 
         {/* 9. Status + 10. submission date + management */}
         <section>
           <div className="sticky top-24 space-y-4">
             <div className="border border-forest/10 bg-white p-5">
-              <h2 className="text-lg text-forest">Manage</h2>
+              <h2 className="text-lg text-forest">Update status</h2>
+
+              <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                Current status
+              </p>
+              <div className="mt-1">
+                <StatusBadge status={inquiry.status} />
+              </div>
 
               <label
                 htmlFor="status"
                 className="mt-4 block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted"
               >
-                Status
+                New status
               </label>
               <select
                 id="status"
@@ -479,22 +686,23 @@ export default function InquiryDetailView() {
               >
                 {STATUSES.map((value) => (
                   <option key={value} value={value}>
-                    {en.options.status[value]}
+                    {statusLabel(value)}
                   </option>
                 ))}
               </select>
 
               <label
-                htmlFor="note"
+                htmlFor="status-note"
                 className="mt-4 block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted"
               >
-                Add note (optional)
+                Note (optional)
               </label>
               <textarea
-                id="note"
-                value={noteDraft}
-                onChange={(event) => setNoteDraft(event.target.value)}
+                id="status-note"
+                value={statusNote}
+                onChange={(event) => setStatusNote(event.target.value)}
                 rows={3}
+                maxLength={1000}
                 className="mt-1 w-full rounded-[2px] border border-forest/15 bg-white px-3 py-2 text-sm focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/15"
               />
 
@@ -503,27 +711,29 @@ export default function InquiryDetailView() {
                   {actionError}
                 </p>
               )}
+              {notice && (
+                <p role="status" className="mt-3 text-sm text-forest">
+                  {notice}
+                </p>
+              )}
 
               <button
                 type="button"
-                onClick={saveStatus}
-                disabled={saving}
-                className="mt-4 h-11 w-full rounded-[2px] bg-forest text-sm font-medium text-ivory transition-colors hover:bg-forest-soft disabled:opacity-60"
+                onClick={requestSave}
+                disabled={saving || !statusChanged}
+                aria-busy={saving}
+                className="mt-4 h-11 w-full rounded-[2px] bg-forest text-sm font-medium text-ivory transition-colors hover:bg-forest-soft disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? "Saving…" : "Save Changes"}
               </button>
+              <p className="mt-2 text-xs text-muted">
+                Last updated {formatDateTime(lastUpdated, "en")}
+              </p>
 
-              <div className="mt-6 space-y-2 border-t border-forest/10 pt-5">
+              <div className="mt-6 border-t border-forest/10 pt-5">
                 <button
                   type="button"
-                  onClick={() => setConfirmAction("archive")}
-                  className="h-11 w-full rounded-[2px] border border-forest/20 text-sm text-forest transition-colors hover:bg-forest hover:text-ivory"
-                >
-                  Archive enquiry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmAction("delete")}
+                  onClick={(event) => openConfirm("delete", event.currentTarget)}
                   className="h-11 w-full rounded-[2px] border border-red-300 text-sm text-red-700 transition-colors hover:bg-red-700 hover:text-white"
                 >
                   Delete permanently
@@ -542,12 +752,44 @@ export default function InquiryDetailView() {
                 Last updated
               </p>
               <p className="mt-1 text-forest">
-                {formatDateTime(inquiry.updatedAt, "en")}
+                {formatDateTime(lastUpdated, "en")}
               </p>
             </div>
           </div>
         </section>
       </div>
+
+      {confirmStatus && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest/60 p-4">
+          <div className="w-full max-w-md border border-forest/10 bg-white p-6 shadow-lift">
+            <h2 className="text-lg text-forest">Confirm status change</h2>
+            <p className="mt-3 text-sm text-muted">
+              Mark {inquiry.reference} as{" "}
+              <strong className="text-forest">{statusLabel(statusDraft)}</strong>?
+              {" "}This is a consequential change and is recorded in the status
+              history.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={performSave}
+                disabled={saving}
+                className="h-11 flex-1 rounded-[2px] bg-forest text-sm font-medium text-ivory transition-colors hover:bg-forest-soft disabled:opacity-60"
+              >
+                {saving ? "Saving…" : "Confirm"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmStatus(false)}
+                disabled={saving}
+                className="h-11 flex-1 rounded-[2px] border border-forest/20 text-sm text-forest transition-colors hover:bg-forest hover:text-ivory"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {lightbox !== null && (
         <Lightbox
@@ -566,33 +808,34 @@ export default function InquiryDetailView() {
 
       {confirmAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest/60 px-4">
-          <div className="w-full max-w-sm border border-forest/10 bg-white p-6">
-            <h3 className="text-lg text-forest">
-              {confirmAction === "delete"
-                ? "Delete this enquiry?"
-                : "Archive this enquiry?"}
+          <div
+            ref={confirmDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-confirm-title"
+            aria-describedby="admin-confirm-desc"
+            className="w-full max-w-sm border border-forest/10 bg-white p-6"
+          >
+            <h3 id="admin-confirm-title" className="text-lg text-forest">
+              Delete this enquiry?
             </h3>
-            <p className="mt-2 text-sm text-muted">
-              {confirmAction === "delete"
-                ? "This permanently removes the enquiry and its photographs and cannot be undone."
-                : "The enquiry will be marked as archived and hidden from the active workflow."}
+            <p id="admin-confirm-desc" className="mt-2 text-sm text-muted">
+              This permanently removes the enquiry and its photographs and
+              cannot be undone.
             </p>
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
                 onClick={runConfirmedAction}
                 disabled={saving}
-                className={`h-11 flex-1 rounded-[2px] text-sm font-medium text-white disabled:opacity-60 ${
-                  confirmAction === "delete"
-                    ? "bg-red-700 hover:bg-red-800"
-                    : "bg-forest hover:bg-forest-soft"
-                }`}
+                className="h-11 flex-1 rounded-[2px] bg-red-700 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-60"
               >
                 {saving ? "Working…" : "Confirm"}
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmAction(null)}
+                autoFocus
+                onClick={closeConfirm}
                 className="h-11 flex-1 rounded-[2px] border border-forest/20 text-sm text-forest"
               >
                 Cancel

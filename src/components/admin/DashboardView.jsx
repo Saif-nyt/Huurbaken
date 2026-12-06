@@ -4,17 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import StatCard from "@/components/admin/StatCard";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { KPI_STATUSES } from "@/lib/constants";
+import { KPI_STATUSES, statusLabel } from "@/lib/constants";
 import { admin } from "@/lib/services";
 import { formatDate } from "@/lib/utils";
-
-const kpiLabels = {
-  new: "New",
-  under_review: "Under review",
-  contacted: "Contacted",
-  offer_prepared: "Offers prepared",
-  purchased: "Purchased",
-};
 
 export default function DashboardView() {
   const [result, setResult] = useState({ status: "loading" });
@@ -92,17 +84,20 @@ export default function DashboardView() {
       {result.status === "ready" && (
         <>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <StatCard
-              label="Total enquiries"
-              value={result.data.total}
-              accent
-            />
+            <Link href="/admin/inquiries" className="block">
+              <StatCard label="Total enquiries" value={result.data.total} accent />
+            </Link>
             {KPI_STATUSES.map((status) => (
-              <StatCard
+              <Link
                 key={status}
-                label={kpiLabels[status]}
-                value={result.data.byStatus[status] ?? 0}
-              />
+                href={`/admin/inquiries?status=${status}`}
+                className="block"
+              >
+                <StatCard
+                  label={statusLabel(status)}
+                  value={result.data.byStatus[status] ?? 0}
+                />
+              </Link>
             ))}
           </div>
 

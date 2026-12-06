@@ -50,6 +50,9 @@ const en = {
     open: "Open menu",
     close: "Close menu",
     languageLabel: "Select language",
+    primaryLabel: "Primary navigation",
+    mobileLabel: "Mobile navigation",
+    skip: "Skip to content",
   },
 
   common: {
@@ -76,13 +79,35 @@ const en = {
     viewFaq: "View all questions",
   },
 
+  annotations: {
+    propertyStudy: "Property study",
+    residentialBerlin: "Residential / Berlin",
+    architecturalProfile: "Architectural profile",
+    urbanResidential: "Urban residential",
+    acquisition: "Huurbaken / Acquisition",
+    buildingTypology: "Building typology",
+    propertyOverview: "Property overview",
+    residentialTypologies: "Residential typologies",
+    codes: {
+      site: "SITE / 01",
+      propertyType: "STUDY / 01",
+      form: "FORM / 01—06",
+      process: "PROCESS / 01—04",
+      index: "INDEX / 04",
+      sections: "SECTIONS / 01—05",
+      figure: "FIG. 01",
+      ethics: "ETHICS / 01",
+      chapter: "CHAPTER / 05",
+    },
+  },
+
   hero: {
     eyebrow: "Direct property acquisition",
-    title: "Sell your property. Move forward with clarity.",
-    titleLines: ["Sell your property.", "Move forward with clarity."],
-    text: "We review your property personally and guide you through a transparent, discreet sale.",
+    title: "A considered way forward for your property.",
+    titleLines: ["A considered way forward", "for your property."],
+    text: "We review your property personally and guide you through a transparent, discreet sale — directly with the acquiring party.",
     primary: "Submit your property",
-    secondary: "Our process",
+    secondary: "Discover our approach",
     trust: ["Confidential", "Non-binding", "Personal"],
     caption: "Residential buildings · Apartment buildings · Investment properties",
     scroll: "Scroll",
@@ -91,15 +116,146 @@ const en = {
       "Modern residential building with a clear facade and restrained lines",
   },
 
+  propertyGate: {
+    label: "Property type",
+    eyebrow: "Start with your property",
+    title: "What type of property would you like to sell?",
+    hint: "Choose one — the dossier opens with your selection already in place.",
+    listLabel: "Choose a property type",
+    select: "Select",
+    options: {
+      apartment: {
+        name: "Apartment",
+        description: "Individual residential unit",
+      },
+      house: {
+        name: "House",
+        description: "Single-family property",
+      },
+      multi_family: {
+        name: "Multi-family",
+        description: "Multiple residential units",
+      },
+      mixed_use: {
+        name: "Mixed-use",
+        description: "Residential and commercial property",
+      },
+    },
+  },
+
+  propertyIndex: {
+    label: "Property index",
+    eyebrow: "An index, not a marketplace",
+    title: "The buildings we look for.",
+    text: "A considered reference to the residential typologies Huurbaken reviews. There are no listings, prices or availability here — every property is assessed individually.",
+    view: "Open property dossier",
+    indexLabel: "Typologies",
+    note: "This index explains the kinds of buildings we consider. It does not represent available properties or a promise of acquisition.",
+    categories: {
+      apartment: {
+        name: "Individual residences",
+        description: "Individual residential apartments.",
+        detail:
+          "A single home within an existing building, whether owner-occupied, vacant or rented.",
+      },
+      house: {
+        name: "Detached homes",
+        description: "Single-family residential properties.",
+        detail:
+          "A house and its plot, considered as one property with its own architectural character.",
+      },
+      multi_family: {
+        name: "Multi-unit buildings",
+        description: "Residential buildings containing multiple units.",
+        detail:
+          "Apartment buildings with several units, reviewed together with their tenancy and condition.",
+      },
+      mixed_use: {
+        name: "Mixed-use buildings",
+        description:
+          "Buildings combining residential and commercial spaces.",
+        detail:
+          "A building where living and working uses share one address and one architectural envelope.",
+      },
+    },
+  },
+
+  story: {
+    label: "Architectural study",
+    eyebrow: "A considered sequence",
+    title: "The architecture of a better deal.",
+    text: "Not a sales pitch. A short study of how a property moves from first observation to a clear next decision.",
+    note: "Illustrative architectural studies. No specific property or location is depicted.",
+    figure: "FIG.",
+    chapterLabel: "Chapter",
+    study: {
+      live: "Live study",
+      titleA: "Property",
+      titleB: "dossier.",
+      type: "Type",
+      location: "Location",
+      livingArea: "Living area",
+      yearBuilt: "Year built",
+      reference: "Reference / On receipt",
+      studyCode: "Study / 05",
+      nextChapter: "Next chapter",
+      noObligation: "No obligation",
+      visuals: {
+        elevation: "Study / Elevation",
+        detail: "Study / Detail",
+        plan: "Study / Plan",
+      },
+    },
+    chapters: [
+      {
+        code: "01",
+        label: "The property",
+        title: "The building comes first.",
+        text: "We start with what exists: the typology, the address, the condition and the life already inside the building. The dossier makes room for all of it.",
+        annotation: "Residential / Existing stock",
+      },
+      {
+        code: "02",
+        label: "The approach",
+        title: "A direct conversation, not a listing.",
+        text: "No public advertisement and no anonymous bidding round. One owner, one property and a direct line to the party considering the acquisition.",
+        annotation: "Huurbaken / Direct acquisition",
+      },
+      {
+        code: "03",
+        label: "The process",
+        title: "Four stages. No pressure.",
+        text: "Submission, initial assessment, a personal discussion and a possible next step. At every stage, the decision remains with you.",
+        annotation: "Acquisition / Sequence",
+      },
+      {
+        code: "04",
+        label: "Property dossier",
+        title: "Your property, documented.",
+        text: "Location, substance, occupancy and expectation gather in one live document. The preview changes as you type, so nothing arrives as a surprise.",
+        annotation: "Dossier / Live study",
+      },
+      {
+        code: "05",
+        label: "The next chapter",
+        title: "A clear answer, either way.",
+        text: "If the property fits, we explain how a direct acquisition could proceed. If it does not, we say so. A first enquiry commits you to nothing.",
+        annotation: "Next step / No obligation",
+      },
+    ],
+  },
+
   sections: {
     introduction: "Introduction",
     perspective: "The approach",
-    journey: "The acquisition",
+    propertyIndex: "The property index",
+    story: "Property study",
+    journey: "The process",
     types: "The property",
     why: "Why Huurbaken",
     dossier: "The dossier",
     faq: "Questions",
-    closing: "Your next chapter",
+    closing: "The next chapter",
   },
 
   frames: {
@@ -108,6 +264,7 @@ const en = {
     typesB: "Street / Existing stock",
     typesC: "Apartment / Contemporary",
     dossier: "Dossier / Preview",
+    elevationScale: "Elevation / 1:200",
     meta: "Berlin / Residential",
   },
 
@@ -183,16 +340,41 @@ const en = {
 
   process: {
     eyebrow: "Process",
-    title: "Five steps to a result",
-    text: "The process is deliberately simple. After each step you decide whether to continue.",
+    title: "A clear route, stage by stage.",
+    text: "The process is deliberately simple. Each stage gives you a considered answer before you decide whether to continue.",
+    sequence: "Acquisition / Sequence",
+    range: "No. 01—04",
     steps: [
-      { title: "Submit property details", text: "You complete the form — even without documents to hand." },
-      { title: "Initial review", text: "We examine your details and review the property based on the available information." },
-      { title: "Personal conversation", text: "If needed we clarify open questions and arrange a viewing." },
-      { title: "Possible purchase offer", text: "If the property is suitable, you receive a transparent offer." },
-      { title: "Notarial completion", text: "Once both sides agree, the purchase contract and handover follow." },
+      {
+        n: "01",
+        title: "Property submission",
+        text: "Share the basic details of your property.",
+        detail:
+          "Type, address and what you know about the building. Photographs are welcome, but nothing is mandatory beyond the basics.",
+      },
+      {
+        n: "02",
+        title: "Initial assessment",
+        text: "The team reviews the submitted information.",
+        detail:
+          "We examine the property against our acquisition profile and come back with questions if something needs clarifying.",
+      },
+      {
+        n: "03",
+        title: "Personal discussion",
+        text: "Discuss the property and your expectations.",
+        detail:
+          "A direct conversation about condition, tenancy and timing — with no pressure to make a decision during the call.",
+      },
+      {
+        n: "04",
+        title: "Next steps",
+        text: "Explore a potential direct acquisition.",
+        detail:
+          "If the property fits, we set out how an acquisition could proceed. If it does not, we tell you clearly.",
+      },
     ],
-    note: "An enquiry does not automatically create a purchase contract and gives no entitlement to an offer.",
+    note: "Not every property will be suitable. An enquiry creates no obligation to sell and no entitlement to an offer.",
   },
 
   editorial: {
@@ -219,8 +401,8 @@ const en = {
 
   ctaBand: {
     eyebrow: "Your property",
-    title: "Ready for a first review?",
-    text: "Share your property details in a few steps. The enquiry is confidential, free of charge and non-binding.",
+    title: "Every property has a next chapter.",
+    text: "Let's explore what comes next.",
     primary: "Submit your property",
     secondary: "See the questions",
   },
@@ -516,11 +698,16 @@ const en = {
       location: "Location",
       type: "Property type",
       size: "Size",
+      constructionYear: "Year built",
       occupancy: "Occupancy",
       condition: "Condition",
+      expectation: "Expectation",
       photos: "Photographs",
       owner: "Owner",
       units: "Units",
+      overview: "Property overview",
+      awaitingType: "Awaiting selection",
+      scale: "Elevation / Type study",
     },
     hintOccupancy: "Rented properties are welcome too.",
     hintUnknown: "Not sure? Simply leave the field empty.",
@@ -543,13 +730,24 @@ const en = {
       },
     },
     success: {
-      title: "Your enquiry has been received",
-      text: "Thank you for your details. We will review your property based on the information provided and get back to you personally.",
-      referenceLabel: "Your reference",
+      received: "Property dossier / received",
+      title: "Your dossier is in our hands.",
+      text: "Thank you for the detail. We will review the property from the information provided and return to you personally.",
+      referenceLabel: "Dossier reference",
       referenceNote:
-        "Please note this reference for any follow-up. It is not a contract or a commitment to purchase.",
+        "Please keep this reference for any follow-up. It confirms receipt of your enquiry, not a contract or a commitment to purchase.",
       imagesNote:
-        "Your {count} uploaded photo(s) are attached to this enquiry.",
+        "Your {count} uploaded photographs are attached to this dossier.",
+      imagesNoteOne: "Your uploaded photograph is attached to this dossier.",
+      nextTitle: "What happens next",
+      nextSteps: [
+        "We review your dossier and the property information you supplied.",
+        "If anything is unclear, we contact you directly with a focused question.",
+        "If the property fits our acquisition profile, we discuss a possible next step. If not, we tell you clearly.",
+      ],
+      document: "Property dossier / Huurbaken",
+      statusLabel: "Status",
+      status: "Received",
       newRequest: "Submit another property",
       toHome: "Back to home",
     },
@@ -560,6 +758,9 @@ const en = {
       phone: "Please enter a valid phone number.",
       postalCode: "Please enter a valid postal code.",
       number: "Please enter a number.",
+      nonNegative: "Please enter a value of 0 or more.",
+      wholeNumber: "Please enter a whole number of 0 or more.",
+      year: "Please enter a year between 1500 and 2100.",
       privacy: "Please confirm the privacy policy.",
       summary: "Please check the highlighted fields.",
     },
@@ -620,6 +821,7 @@ const en = {
       negotiation: "Negotiation",
       purchased: "Purchased",
       rejected: "Rejected",
+      on_hold: "On Hold",
       archived: "Archived",
     },
   },

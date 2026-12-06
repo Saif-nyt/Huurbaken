@@ -14,21 +14,26 @@
  */
 @theme inline {
   --color-forest: #16302b;
-  --color-forest-deep: #0e211d;
+  --color-forest-deep: #10231f;
   --color-forest-soft: #263b35;
   --color-moss: #263b35;
   --color-ivory: #f8f7f4;
   --color-alabaster: #f8f7f4;
   --color-ivory-dim: #f0eee8;
-  --color-stone: #e8e5de;
+  --color-stone: #d9d8cf;
+  /* Softer companion surface for quiet sections and form wells. */
+  --color-stone-soft: #e8e5de;
   --color-sage: #a6b5a2;
   --color-terracotta: #d96b27;
   --color-terracotta-deep: #b4521a;
+  --color-terracotta-light: #e18a52;
+  --color-terracotta-ink: #984412;
   /* Backwards-compatible aliases: the accent role is terracotta now. */
   --color-gold: #d96b27;
   --color-gold-deep: #b4521a;
-  --color-ink: #17231f;
-  --color-muted: #777a74;
+  --color-ink: #252b28;
+  --color-charcoal: #252b28;
+  --color-muted: #5a6059;
   --color-white: #ffffff;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system,
@@ -55,9 +60,17 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
     /* Runtime layout tokens (not Tailwind utilities). */
-    --header-h: 5.25rem;
-    --header-h-compact: 4rem;
-    scroll-padding-top: 6.5rem;
+    --header-h: 5rem;
+    --header-h-compact: 4.25rem;
+    scroll-padding-top: 5.75rem;
+  }
+
+  @media (max-width: 1023px) {
+    html {
+      --header-h: 4rem;
+      --header-h-compact: 3.85rem;
+      scroll-padding-top: 4.5rem;
+    }
   }
 
   body {
@@ -111,7 +124,7 @@
   /* Shared editorial measure so every section sits on one grid. */
   .container-page {
     width: 100%;
-    max-width: 82rem;
+    max-width: 84rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
@@ -128,10 +141,30 @@
     }
   }
 
+  @media (min-width: 1280px) {
+    .container-page {
+      padding-inline: 3.5rem;
+    }
+  }
+
   @media (min-width: 1536px) {
     .container-page {
       max-width: 86rem;
+      padding-inline: 4rem;
     }
+  }
+
+  /* One vertical rhythm for editorial sections. */
+  .section {
+    padding-block: clamp(4.5rem, 7vw, 7.5rem);
+  }
+
+  .section-lg {
+    padding-block: clamp(5.5rem, 9vw, 9.5rem);
+  }
+
+  .section-sm {
+    padding-block: clamp(3.5rem, 5.5vw, 5.5rem);
   }
 
   /* Hand-set label used throughout the editorial sections. */
@@ -158,36 +191,41 @@
     display: none;
   }
 
+  /* Light eyebrows sit on forest or photography, never on alabaster. */
+  .eyebrow--light {
+    color: var(--color-terracotta-light);
+  }
+
   /* Deliberate type scale, used instead of ad-hoc font sizes. */
   .display-1 {
     font-family: var(--font-serif);
-    font-size: clamp(2.75rem, 6.4vw, 5.4rem);
+    font-size: clamp(2.9rem, 6.4vw, 5.9rem);
     line-height: 0.99;
     letter-spacing: -0.022em;
   }
 
   .display-2 {
     font-family: var(--font-serif);
-    font-size: clamp(2rem, 3.4vw, 3.15rem);
-    line-height: 1.04;
-    letter-spacing: -0.016em;
+    font-size: clamp(2.2rem, 3.9vw, 3.8rem);
+    line-height: 1.03;
+    letter-spacing: -0.018em;
   }
 
   .display-3 {
     font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 2.2vw, 2.25rem);
+    font-size: clamp(1.65rem, 2.2vw, 2.35rem);
     line-height: 1.1;
     letter-spacing: -0.012em;
   }
 
   .heading-3 {
     font-family: var(--font-serif);
-    font-size: clamp(1.3rem, 1.6vw, 1.65rem);
+    font-size: clamp(1.35rem, 1.6vw, 1.7rem);
     line-height: 1.15;
   }
 
   .lead {
-    font-size: clamp(1.05rem, 1.15vw, 1.25rem);
+    font-size: clamp(1.05rem, 1.1vw, 1.28rem);
     line-height: 1.7;
   }
 
@@ -242,6 +280,96 @@
   .rule-light {
     border-top: 1px solid
       color-mix(in srgb, var(--color-ivory) 16%, transparent);
+  }
+
+  /* Small architectural note, used for drawing numbers and plan scales. */
+  .annotation {
+    font-family: var(--font-sans);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    /* Tone is set by the parent surface or the component's own utility. */
+    color: inherit;
+  }
+
+  /* Header glass: a transparent optical layer, never a solid navigation bar.
+     It blurs and slightly saturates the page beneath while a hairline border
+     and an inset top highlight give the surface its material edge. Tones swap
+     only the very light tint and border; the bar stays transparent. */
+  .header-glass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: color-mix(
+      in srgb,
+      var(--color-forest-deep) 17%,
+      transparent
+    );
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-ivory) 14%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(248, 247, 244, 0.08),
+      0 18px 34px -34px rgba(16, 35, 31, 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    transition:
+      background-color 0.45s var(--ease-editorial),
+      border-color 0.45s var(--ease-editorial),
+      box-shadow 0.45s var(--ease-editorial);
+  }
+
+  .header-glass[data-tone="dark"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-alabaster) 32%,
+      transparent
+    );
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--color-forest) 11%,
+      transparent
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 18px 34px -34px rgba(16, 35, 31, 0.22);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .header-glass {
+      background-color: color-mix(
+        in srgb,
+        var(--color-alabaster) 94%,
+        transparent
+      );
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 100;
+    transform: translateY(-150%);
+    background: var(--color-forest);
+    color: var(--color-ivory);
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+    transition: transform 0.25s var(--ease-editorial);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .link-underline {
@@ -327,6 +455,18 @@
     transition-delay: 0.54s;
   }
 
+  /* A single survey line draws across each property elevation on hover/focus. */
+  .gate-detail {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.7s var(--ease-editorial);
+  }
+
+  .group:hover .gate-detail,
+  .group:focus-visible .gate-detail {
+    stroke-dashoffset: 0;
+  }
+
   /* Hero entrance: image reveal + staggered editorial blocks. */
   .hero-clip {
     clip-path: inset(0);
@@ -348,6 +488,22 @@
 
   .hero-scroll-dot {
     animation: hero-scroll 2.4s var(--ease-editorial) infinite;
+  }
+
+  /* Submission confirmation: the document settles rather than slides in. */
+  .confirm-in {
+    animation: confirm-in 0.85s var(--ease-editorial) both;
+  }
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -427,5 +583,9 @@
 
   .img-zoom:hover img {
     transform: none;
+  }
+
+  .gate-detail {
+    stroke-dashoffset: 0;
   }
 }

@@ -7,7 +7,10 @@ export default function FaqPreview({ locale, dict }) {
   const preview = dict.faqPreview;
 
   return (
-    <section className="border-t border-forest/10 bg-stone py-20 lg:py-28">
+    <section
+      data-header-tone="dark"
+      className="border-t border-forest/10 bg-stone py-20 lg:py-28"
+    >
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">

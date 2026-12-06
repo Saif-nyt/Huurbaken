@@ -25,7 +25,7 @@ export function Field({
         <label htmlFor={id} className="text-[0.82rem] font-semibold text-forest">
           {label}
           {required && (
-            <span className="ml-1 text-terracotta" aria-hidden>
+            <span className="ml-1 text-terracotta-deep" aria-hidden>
               *
             </span>
           )}

@@ -32,7 +32,7 @@ export default function Accordion({ items, idPrefix = "faq" }) {
                   <span
                     className={cn(
                       "mt-1 font-sans text-[0.65rem] font-semibold tracking-[0.18em] transition-colors",
-                      isOpen ? "text-terracotta" : "text-muted/50",
+                      isOpen ? "text-terracotta-ink" : "text-muted/70",
                     )}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -57,6 +57,8 @@ export default function Accordion({ items, idPrefix = "faq" }) {
               id={panelId}
               role="region"
               aria-labelledby={buttonId}
+              aria-hidden={!isOpen}
+              inert={!isOpen ? true : undefined}
               className={cn(
                 "grid transition-all duration-300 ease-out",
                 isOpen
