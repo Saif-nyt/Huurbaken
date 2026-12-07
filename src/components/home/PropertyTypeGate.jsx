@@ -37,120 +37,116 @@ export default function PropertyTypeGate({ locale, dict }) {
       />
 
       <Container>
-        <div className="grid gap-10 border-t border-forest/20 pt-7 sm:pt-8 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-3">
-            <div className="flex items-baseline gap-3">
-              <span className="section-index">01</span>
-              <span aria-hidden="true" className="pb-2 text-lg text-forest/25">
-                /
-              </span>
-              <span className="spec pb-1">{gate.label}</span>
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-16">
+          <div className="lg:col-span-5">
+            <div className="border-t border-forest/20 pt-5 sm:pt-6">
+              <div className="flex items-center gap-4">
+                <span className="section-index">01</span>
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-terracotta"
+                />
+                <span className="spec">{gate.label}</span>
+              </div>
+
+              <p className="eyebrow mt-9 sm:mt-11">{gate.eyebrow}</p>
+              <h2
+                id="property-type-heading"
+                className="display-2 mt-4 max-w-[13ch] text-forest"
+              >
+                {gate.title}
+              </h2>
+              <p className="mt-6 max-w-md border-l border-terracotta/40 pl-5 text-sm leading-relaxed text-muted sm:mt-7 sm:text-base">
+                {gate.hint}
+              </p>
             </div>
           </div>
 
-          <div className="lg:col-span-9">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="eyebrow">{gate.eyebrow}</p>
+          <div className="lg:col-span-7">
+            <div className="flex min-h-12 items-center justify-end gap-4 border-t border-forest/20 pt-4 sm:pt-5">
               <Annotation
                 code={dict.annotations.codes.propertyType}
                 label={dict.annotations.residentialTypologies}
               />
             </div>
-            <div className="mt-8 grid gap-5 sm:mt-9 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-end lg:gap-10">
-              <h2
-                id="property-type-heading"
-                className="display-2 max-w-[19ch] text-forest"
-              >
-                {gate.title}
-              </h2>
-              <p className="max-w-sm text-sm leading-relaxed text-muted lg:pb-1">
-                {gate.hint}
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <ul
-          aria-labelledby="property-type-heading"
-          className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5 lg:mt-16 lg:grid-cols-4 lg:gap-6"
-        >
-          {OPTIONS.map((option, index) => {
-            const copy = gate.options[option.key];
+            <ul
+              aria-labelledby="property-type-heading"
+              className="mt-4 border-t border-forest/15"
+            >
+              {OPTIONS.map((option, index) => {
+                const copy = gate.options[option.key];
 
-            return (
-              <Reveal
-                as="li"
-                key={option.key}
-                delay={index * 70}
-                className="min-w-0 bg-alabaster"
-              >
-                <Link
-                  href={`/${locale}/sell-property?type=${option.slug}`}
-                  className="group relative flex h-full min-h-[20rem] flex-col overflow-hidden border border-forest/15 bg-alabaster p-5 transition-colors duration-500 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-terracotta sm:p-6 lg:min-h-[23rem] lg:p-7"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-terracotta transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  />
-
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="spec text-forest/45">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-forest/20 text-forest/65 transition-colors duration-300 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-ivory group-focus-visible:border-terracotta group-focus-visible:bg-terracotta group-focus-visible:text-ivory">
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 20 20"
-                        className="h-3.5 w-3.5"
-                        fill="none"
-                      >
-                        <path
-                          d="M4 10h11M10 5l5 5-5 5"
-                          stroke="currentColor"
-                          strokeWidth="1.3"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                    </span>
-                  </div>
-
-                  <div className="my-6 flex min-h-[8.5rem] flex-1 items-center justify-center">
-                    <div className="h-full w-full max-w-[15rem] text-forest/75 transition-transform duration-700 ease-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1">
-                      <PropertyElevation type={option.key} />
-                    </div>
-                  </div>
-
-                  <div className="border-t border-forest/15 pt-4">
-                    <h3 className="font-sans text-lg font-semibold leading-snug text-forest">
-                      {copy.name}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                      {copy.description}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-forest/70 transition-colors duration-300 group-hover:text-terracotta-deep group-focus-visible:text-terracotta-deep">
-                      {gate.select}
+                return (
+                  <Reveal
+                    as="li"
+                    key={option.key}
+                    delay={index * 55}
+                    className="min-w-0 border-b border-forest/15"
+                  >
+                    <Link
+                      href={`/${locale}/sell-property?type=${option.slug}`}
+                      className="group relative grid grid-cols-[1.5rem_4.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 px-1 py-4 transition-colors duration-300 hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-terracotta sm:grid-cols-[2rem_7rem_minmax(0,1fr)_3.25rem] sm:gap-5 sm:px-3 sm:py-5"
+                    >
                       <span
                         aria-hidden="true"
-                        className="transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1"
-                      >
-                        →
+                        className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-terracotta transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                      />
+                      <span className="font-serif text-xl text-terracotta-deep/75 sm:text-2xl">
+                        {String(index + 1).padStart(2, "0")}
                       </span>
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </ul>
 
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <Annotation
-            code="01—04"
-            label={dict.annotations.residentialTypologies}
-          />
-          <span className="spec text-forest/35">
-            {dict.frames.elevationScale}
-          </span>
+                      <span className="flex h-14 w-[4.5rem] items-center justify-center bg-ivory-dim/55 sm:h-[4.5rem] sm:w-28">
+                        <span className="h-12 w-[4.25rem] text-forest/75 sm:h-14 sm:w-24">
+                          <PropertyElevation type={option.key} />
+                        </span>
+                      </span>
+
+                      <span className="min-w-0">
+                        <span className="block font-serif text-xl leading-tight text-forest sm:text-2xl">
+                          {copy.name}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-muted sm:text-sm">
+                          {copy.description}
+                        </span>
+                      </span>
+
+                      <span className="flex flex-col items-center gap-1">
+                        <span className="spec text-[0.48rem] tracking-[0.08em] text-forest/50">
+                          {gate.select}
+                        </span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-forest/20 text-forest/60 transition-colors duration-300 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-ivory group-focus-visible:border-terracotta group-focus-visible:bg-terracotta group-focus-visible:text-ivory sm:h-9 sm:w-9">
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            className="h-3.5 w-3.5"
+                            fill="none"
+                          >
+                            <path
+                              d="M4 10h11M10 5l5 5-5 5"
+                              stroke="currentColor"
+                              strokeWidth="1.3"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                        </span>
+                      </span>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </ul>
+
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <Annotation
+                code="01—04"
+                label={dict.annotations.residentialTypologies}
+              />
+              <span className="spec text-forest/35">
+                {dict.frames.elevationScale}
+              </span>
+            </div>
+          </div>
         </div>
       </Container>
     </section>
