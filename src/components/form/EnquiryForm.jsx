@@ -55,6 +55,14 @@ const SERVER_FIELD_ALIASES = {
   privacyAccepted: "privacy",
 };
 
+function clearStoredDraft() {
+  try {
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Nothing to clean up when storage is unavailable.
+  }
+}
+
 function mapServerFieldErrors(details, message) {
   const errors = {};
   let step = null;
@@ -71,10 +79,9 @@ export default function EnquiryForm({
   locale,
   dict,
   initialPropertyType = "",
-  onSuccessChange,
 }) {
   const t = dict.sell;
-  const { draft, setDraft } = useEnquiryDraft();
+  const { draft, setDraft, submission, setSubmission } = useEnquiryDraft();
   const incomingPropertyType = resolveDossierPropertyType(initialPropertyType);
   const incomingChangesType = Boolean(
     incomingPropertyType &&
@@ -83,7 +90,9 @@ export default function EnquiryForm({
   );
 
   const [values, setValues] = useState(() => {
-    const initial = draft?.values ?? getInitialValues(locale);
+    const initial =
+      submission?.values ?? draft?.values ?? getInitialValues(locale);
+    if (submission?.values) return submission.values;
     return incomingPropertyType
       ? { ...initial, propertyType: incomingPropertyType }
       : initial;
@@ -92,14 +101,83 @@ export default function EnquiryForm({
     incomingChangesType ? 0 : (draft?.step ?? 0),
   );
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useState(submission ? "success" : "checking");
   const [serverError, setServerError] = useState("");
-  const [reference, setReference] = useState("");
+  const [reference, setReference] = useState(submission?.reference ?? "");
+  const [resetError, setResetError] = useState("");
+  const [resetting, setResetting] = useState(false);
 
   const submittingRef = useRef(false);
+  const skipSubmissionLookupRef = useRef(false);
   const topRef = useRef(null);
   const hadProviderDraft = useRef(Boolean(draft));
   const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    if (submission) {
+      setDraft(null);
+      clearStoredDraft();
+      return;
+    }
+    if (skipSubmissionLookupRef.current) {
+      skipSubmissionLookupRef.current = false;
+      return;
+    }
+
+    let cancelled = false;
+    inquiries
+      .current()
+      .then((response) => {
+        if (cancelled) return;
+        const inquiry = response?.data?.inquiry;
+        if (!inquiry?.reference) {
+          throw new Error("The current enquiry response is invalid.");
+        }
+
+        const restoredValues = {
+          ...getInitialValues(locale),
+          propertyType: inquiry.propertyType ?? "",
+          address: inquiry.address ?? "",
+          postalCode: inquiry.postalCode ?? "",
+          city: inquiry.city ?? "",
+          livingArea: inquiry.livingArea ?? "",
+        };
+        const restoredSubmission = {
+          reference: inquiry.reference,
+          values: restoredValues,
+        };
+        setSubmission(restoredSubmission);
+        setValues(restoredValues);
+        setReference(inquiry.reference);
+        setStatus("success");
+        setDraft(null);
+        clearStoredDraft();
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        if (error instanceof ApiError && error.status === 404) {
+          setStatus("idle");
+          return;
+        }
+        setStatus("load-error");
+        setServerError(
+          error instanceof ApiError && error.status === 0
+            ? t.errors.network
+            : t.errors.server,
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    submission,
+    setDraft,
+    setSubmission,
+    locale,
+    t.errors.network,
+    t.errors.server,
+  ]);
 
   // Keep the in-memory draft above the locale routes so a language switch keeps
   // it, and mirror the text portion to sessionStorage so a reload does too.
@@ -176,14 +254,6 @@ export default function EnquiryForm({
     window.history.replaceState(window.history.state, "", url);
   }, [values.propertyType, hydrated]);
 
-  function clearStoredDraft() {
-    try {
-      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {
-      // Nothing to clean up when storage is unavailable.
-    }
-  }
-
   // On success the form is replaced by the confirmation document. Move to it
   // and give the document heading focus without yanking the visual position.
   useEffect(() => {
@@ -253,7 +323,7 @@ export default function EnquiryForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submittingRef.current) return;
+    if (submittingRef.current || status !== "idle") return;
 
     const allErrors = validateAll(values, t.validation);
     if (Object.keys(allErrors).length > 0) {
@@ -283,10 +353,10 @@ export default function EnquiryForm({
       }
 
       setReference(nextReference);
+      setSubmission({ reference: nextReference, values });
       setStatus("success");
       setDraft(null);
       clearStoredDraft();
-      onSuccessChange?.(true);
     } catch (error) {
       setStatus("idle");
       if (error instanceof ApiError && error.status === 0) {
@@ -316,7 +386,22 @@ export default function EnquiryForm({
     }
   }
 
-  function resetForm() {
+  async function resetForm() {
+    if (resetting) return;
+    setResetting(true);
+    setResetError("");
+    try {
+      await inquiries.clearCurrent();
+    } catch (error) {
+      setResetError(
+        error instanceof ApiError && error.status === 0
+          ? t.errors.network
+          : t.errors.server,
+      );
+      setResetting(false);
+      return;
+    }
+
     setValues(getInitialValues(locale));
     setStep(0);
     setErrors({});
@@ -324,8 +409,10 @@ export default function EnquiryForm({
     setReference("");
     setStatus("idle");
     setDraft(null);
+    skipSubmissionLookupRef.current = true;
+    setSubmission(null);
     clearStoredDraft();
-    onSuccessChange?.(false);
+    setResetting(false);
     scrollToTop();
   }
 
@@ -338,6 +425,8 @@ export default function EnquiryForm({
           reference={reference}
           values={values}
           onReset={resetForm}
+          resetError={resetError}
+          resetting={resetting}
         />
       </div>
     );
@@ -467,7 +556,7 @@ export default function EnquiryForm({
                   <Button
                     type="submit"
                     variant="accent"
-                    disabled={status === "submitting"}
+                    disabled={status !== "idle"}
                   >
                     {status === "submitting" && (
                       <span

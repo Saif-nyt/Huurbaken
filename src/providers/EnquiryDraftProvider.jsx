@@ -5,13 +5,16 @@ import { createContext, useContext, useState } from "react";
 const EnquiryDraftContext = createContext(null);
 
 /**
- * Keeps the in-progress enquiry above the locale routes so switching between
- * Dutch and English does not wipe what the visitor already typed.
+ * Keeps draft and submitted receipt state above the locale routes. The receipt
+ * is also recoverable from a same-origin HttpOnly access cookie.
  */
 export function EnquiryDraftProvider({ children }) {
   const [draft, setDraft] = useState(null);
+  const [submission, setSubmission] = useState(null);
   return (
-    <EnquiryDraftContext.Provider value={{ draft, setDraft }}>
+    <EnquiryDraftContext.Provider
+      value={{ draft, setDraft, submission, setSubmission }}
+    >
       {children}
     </EnquiryDraftContext.Provider>
   );

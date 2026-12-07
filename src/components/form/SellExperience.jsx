@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import EnquiryForm from "@/components/form/EnquiryForm";
 import PageHero from "@/components/layout/PageHero";
+import { useEnquiryDraft } from "@/providers/EnquiryDraftProvider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
  */
 export default function SellExperience({ locale, dict, initialPropertyType }) {
   const t = dict.sell;
-  const [received, setReceived] = useState(false);
+  const { submission } = useEnquiryDraft();
+  const received = Boolean(submission);
 
   return (
     <>
@@ -73,7 +74,6 @@ export default function SellExperience({ locale, dict, initialPropertyType }) {
             locale={locale}
             dict={dict}
             initialPropertyType={initialPropertyType}
-            onSuccessChange={setReceived}
           />
         </div>
       </section>

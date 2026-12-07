@@ -1,10 +1,16 @@
-import { API_BASE, apiFetch } from "./api";
+import { API_BASE, apiFetch, appApiFetch } from "./api";
 
 // Only real HTTP calls live here so UI components stay free of endpoint URLs.
 
 export const inquiries = {
   create(payload) {
-    return apiFetch("/api/inquiries", { method: "POST", body: payload });
+    return appApiFetch("/api/inquiries", { method: "POST", body: payload });
+  },
+  current() {
+    return appApiFetch("/api/inquiries/current");
+  },
+  clearCurrent() {
+    return appApiFetch("/api/inquiries/current", { method: "DELETE" });
   },
 };
 

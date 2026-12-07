@@ -18,6 +18,8 @@ export default function DossierConfirmation({
   reference,
   values,
   onReset,
+  resetError,
+  resetting,
 }) {
   const success = dict.sell.success;
   const options = dict.options;
@@ -138,10 +140,23 @@ export default function DossierConfirmation({
                 {success.toHome}
                 <span aria-hidden="true">→</span>
               </Button>
-              <Button type="button" variant="outline" onClick={onReset}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onReset}
+                disabled={resetting}
+              >
                 {success.newRequest}
               </Button>
             </div>
+            {resetError && (
+              <p
+                role="alert"
+                className="mt-4 text-sm leading-relaxed text-red-800"
+              >
+                {resetError}
+              </p>
+            )}
           </div>
 
           <div className="lg:col-span-5">

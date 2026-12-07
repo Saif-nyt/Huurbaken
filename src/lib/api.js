@@ -21,6 +21,10 @@ export class ApiError extends Error {
   }
 }
 
+export function apiUrl(path) {
+  return `${API_BASE}${path}`;
+}
+
 function parseBody(text) {
   if (!text) return null;
   try {
@@ -44,13 +48,13 @@ function errorFrom(response, data) {
 }
 
 /**
- * Thin fetch wrapper around the backend. Sends cookies so the admin session
- * works, normalises error shapes and always returns parsed JSON or null.
+ * Fetch wrappers normalise API errors and send cookies. Admin APIs are called
+ * directly; public enquiry requests use a same-origin frontend route handler.
  */
-export async function apiFetch(path, { method = "GET", body, headers, signal } = {}) {
+async function fetchApi(url, { method = "GET", body, headers, signal } = {}) {
   let response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    response = await fetch(url, {
       method,
       credentials: "include",
       headers: {
@@ -68,4 +72,12 @@ export async function apiFetch(path, { method = "GET", body, headers, signal } =
   const data = parseBody(await response.text());
   if (!response.ok) throw errorFrom(response, data);
   return data;
+}
+
+export function apiFetch(path, options) {
+  return fetchApi(apiUrl(path), options);
+}
+
+export function appApiFetch(path, options) {
+  return fetchApi(path, options);
 }
