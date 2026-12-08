@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">HUURBAKEN architectural symbol</title>
+  <desc id="desc">A stepped European architectural facade with a recessed central court.</desc>
+  
+  <path d="M 12,88 L 12,34 L 31,34 L 31,16 L 88,16 L 88,88 Z M 42,43 L 42,88 L 70,88 L 70,43 Z" fill="#16302B" fill-rule="evenodd"/>
+</svg>

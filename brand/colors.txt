@@ -1,0 +1,15 @@
+Forest: #16302b
+Forest Deep: #10231f
+Forest Soft / Moss: #263b35
+Ivory / Alabaster: #f8f7f4
+Ivory Dim: #f0eee8
+Stone: #d9d8cf
+Stone Soft: #e8e5de
+Sage: #a6b5a2
+Terracotta: #d96b27
+Terracotta Deep: #b4521a
+Terracotta Light: #e18a52
+Terracotta Ink: #984412
+Ink / Charcoal: #252b28
+Muted: #5a6059
+White: #ffffff

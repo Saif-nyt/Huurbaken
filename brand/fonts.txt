@@ -1,0 +1,2 @@
+Display: Instrument Serif
+Body / Interface: Manrope
